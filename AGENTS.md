@@ -1,6 +1,6 @@
 # Arbeitsregeln Termine & Tickets
 
-WordPress-Plugin, Einstieg und Datenmodell in [README.md](README.md). Das Repository ist öffentlich: keine Kundendaten, Zugangsdaten oder Werkzeughinweise einchecken. Wo das Plugin im Einsatz ist, steht in der internen Kundenablage, nicht hier.
+WordPress-Plugin, Einstieg und Datenmodell in [README.md](README.md). Das Repository ist öffentlich: keine Kundendaten, Zugangsdaten oder Werkzeughinweise einchecken. Die README nennt tobias-beitzel.de als Herkunft; Live-Stand, Termine und Zugänge dieser Website stehen in der internen Kundenablage, nicht hier. Screenshots nur mit den erfundenen Daten der Demo (`scripts/demo/`), nie mit echten Terminen, Namen oder Bildern.
 
 ## Fallen
 
@@ -29,4 +29,5 @@ WordPress-Plugin, Einstieg und Datenmodell in [README.md](README.md). Das Reposi
 
 - `bash scripts/build-zip.sh` (prüft Versionen und PHP-Syntax, baut `dist/clesk-termine.zip`).
 - Lokaler Test mit WordPress Playground, Befehl in der README. Vor dem Hochladen auf eine Live-Seite alle drei Designs, die Filter, das Duplizieren (Original bleibt für Besucher erreichbar, Kopie bekommt beim Veröffentlichen ihre eigene Adresse), die Editor-Vorschau und eine Terminseite prüfen (kommend, vergangen, abgesagt, ohne Bild).
-- GeneratePress im Test auf die Flexbox-Struktur stellen (`generate_settings['structure'] = 'flexbox'`), sonst weicht das Layout von aktuellen Installationen ab.
+- GeneratePress im Test auf die Flexbox-Struktur stellen (`generate_settings['structure'] = 'flexbox'`), sonst weicht das Layout von aktuellen Installationen ab. Die Demo (`scripts/demo/`) macht das schon.
+- Screenshots in `docs/screenshots/` aus der Demo aufnehmen (Desktop 1280 px, Handy 390 px Breite, doppelte Pixeldichte, Adminleiste im Frontend ausgeblendet) und mit `pngquant` verkleinern. Ändert sich die Darstellung sichtbar, die betroffenen Bilder neu aufnehmen.

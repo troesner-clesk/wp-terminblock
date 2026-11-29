@@ -2,6 +2,12 @@
 
 WordPress-Plugin für Auftrittstermine von Künstlerinnen, Künstlern und Veranstaltungsreihen. Termine werden im Backend gepflegt und mit dem Block „Termine“ (oder einem Shortcode) auf einer Seite ausgegeben, wahlweise in drei Designs, mit Suchfeld und Filtern für Stadt, Location und Monat. Jeder Termin hat zusätzlich eine eigene Seite zum Teilen.
 
+Gebaut für [tobias-beitzel.de](https://tobias-beitzel.de/), aber für alle nutzbar: Forken und für eigene Zwecke anpassen ist ausdrücklich erwünscht. Nutzung ohne Gewähr, siehe [Haftung](#haftung).
+
+![Block „Termine“ im Design Karten mit Suchfeld und Filtern](docs/screenshots/karten.png)
+
+Alle Screenshots zeigen erfundene Termine aus der [Demo](#demo-mit-beispielterminen), weitere unter [Screenshots](#screenshots).
+
 ## Funktionen
 
 - Eigener Menüpunkt „Termine“ mit den Feldern Programm (Titel), Datum, Uhrzeit, Stadt, Location, Ticket-Link, Preis und Status. Optional und eingeklappt: Hinweis, Anschrift der Location (Straße, PLZ) und Link „Mehr Infos“; die Zeile des eingeklappten Abschnitts nennt, was davon ausgefüllt ist. Dazu optional eine Beschreibung und ein Bild.
@@ -19,6 +25,32 @@ WordPress-Plugin für Auftrittstermine von Künstlerinnen, Künstlern und Verans
 - Für Suchmaschinen und Vorschauen in Messengern: Seitentitel, Beschreibung, Open-Graph-Daten und strukturierte Daten (schema.org/Event mit Angebot aus Ticket-Link und Preis; der Status „Eintritt frei“ zählt dort wie Preis 0). Vergangene, geschlossene und passwortgeschützte Termine sind von der Indexierung ausgenommen und stehen nicht in der Sitemap von WordPress.
 - Kartenlink zu Google Maps (reiner Link, nichts wird eingebettet).
 - Keine Abhängigkeit von der REST-API im Frontend.
+
+## Screenshots
+
+Auf dem Handy wird die Karte kompakt, die Filter liegen hinter einem Knopf neben dem Suchfeld. Rechts die Seite eines Termins.
+
+<p>
+  <img src="docs/screenshots/karten-handy.png" width="300" alt="Kompakte Karten auf dem Handy mit Suchfeld und Filterknopf">
+  &nbsp;
+  <img src="docs/screenshots/terminseite-handy.png" width="300" alt="Terminseite auf dem Handy mit Datum, Ticket-Button, Bild und Beschreibung">
+</p>
+
+Terminseite am Desktop mit Eckdaten, Bild, Beschreibung, Teilen und weiteren Terminen desselben Programms:
+
+![Terminseite am Desktop](docs/screenshots/terminseite.png)
+
+Design „Liste“:
+
+![Block „Termine“ im Design Liste](docs/screenshots/liste.png)
+
+Design „Tickets“:
+
+![Block „Termine“ im Design Tickets](docs/screenshots/tickets.png)
+
+Terminliste im Backend: Bild, Status, Ticket-Link und Preis lassen sich direkt in der Zeile ändern.
+
+![Terminliste im Backend mit Schnelleinstellungen](docs/screenshots/backend.png)
 
 ## Installation
 
@@ -137,6 +169,23 @@ npx @wp-playground/cli@latest server --port=9410 --login \
 ```
 
 Danach im Playground das Plugin aktivieren, Termine anlegen und den Block auf einer Seite einfügen.
+
+### Demo mit Beispielterminen
+
+Startet dasselbe mit GeneratePress, deutscher Oberfläche und elf erfundenen Terminen in drei Programmen (`scripts/demo/`). Die Startseite „Spielplan“ zeigt das Design Karten, dazu kommen Seiten für „Liste“ und „Tickets“. Die Termine liegen ab dem nächsten Monat, die Liste ist also immer gefüllt. Daraus stammen auch die Screenshots.
+
+```bash
+npx @wp-playground/cli@latest server --port=9410 --login \
+  --mount="$PWD/clesk-termine:/wordpress/wp-content/plugins/clesk-termine" \
+  --mount="$PWD/scripts/demo:/demo" \
+  --blueprint="$PWD/scripts/demo/blueprint.json"
+```
+
+## Haftung
+
+Das Plugin wird kostenlos und ohne Gewähr bereitgestellt, so wie es ist. Die Nutzung geschieht auf eigene Verantwortung; vor dem Einsatz auf einer Live-Website bitte selbst testen und eine Sicherung anlegen. Ein Anspruch auf Support, Fehlerbehebung oder Updates besteht nicht.
+
+Die Haftung für Schäden, die aus der Nutzung oder Anpassung des Plugins entstehen, ist ausgeschlossen. Das gilt nicht bei Vorsatz und grober Fahrlässigkeit, bei Schäden aus der Verletzung von Leben, Körper oder Gesundheit und soweit zwingende gesetzliche Vorschriften wie das Produkthaftungsgesetz eine Haftung vorsehen. Ergänzend gelten die Abschnitte 11 und 12 der Lizenz: keine Gewährleistung, keine Haftung.
 
 ## Lizenz
 
