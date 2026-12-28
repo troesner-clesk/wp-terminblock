@@ -1,4 +1,4 @@
-# Terminblock
+# WP Termine & Tickets
 
 WordPress-Plugin für Auftrittstermine von Künstlerinnen, Künstlern und Veranstaltungsreihen. Termine werden im Backend gepflegt und mit dem Block „Termine“ (oder einem Shortcode) auf einer Seite ausgegeben, wahlweise in drei Designs, mit Suchfeld und Filtern für Stadt, Location und Monat. Jeder Termin hat zusätzlich eine eigene Seite zum Teilen.
 
@@ -54,7 +54,7 @@ Terminliste im Backend: Bild, Status, Ticket-Link und Preis lassen sich direkt i
 
 ## Installation
 
-1. [terminblock.zip](https://github.com/troesner-clesk/wp-terminblock/releases/latest/download/terminblock.zip) herunterladen.
+1. [wp-termine-tickets.zip](https://github.com/troesner-clesk/wp-termine-tickets/releases/latest/download/wp-termine-tickets.zip) herunterladen.
 2. In WordPress unter Plugins → Plugin hinzufügen → Plugin hochladen die ZIP-Datei hochladen und aktivieren.
 3. Unter „Termine“ die Veranstaltungen anlegen.
 4. Auf der gewünschten Seite den Block „Termine“ einfügen und in der Seitenleiste Design, Suche, Filter und Zeitraum wählen.
@@ -63,9 +63,9 @@ Für ein Update dieselbe Datei erneut hochladen; WordPress fragt dann, ob die in
 
 Voraussetzungen: WordPress 6.3 oder neuer, PHP 7.4 oder neuer. Der HTML-Anker des Blocks steht ab WordPress 7.0 zur Verfügung.
 
-### Umstieg von „Termine & Tickets“
+### Umstieg von Version 1.5.0 oder älter
 
-Bis Version 1.5.0 hieß das Plugin „Termine & Tickets“ (Ordner `clesk-termine`). Zum Umstieg `terminblock.zip` hochladen und aktivieren: Die alte Fassung wird dabei automatisch deaktiviert und kann danach gelöscht werden. Termine, Bilder, Seiten mit dem Block, Shortcodes und die Adressen der Terminseiten bleiben, wie sie sind. Eigene Filter `clesk_termine_…` heißen jetzt `terminblock_…`.
+Bis Version 1.5.0 lag das Plugin im Ordner `clesk-termine`. Zum Umstieg `wp-termine-tickets.zip` hochladen und aktivieren: Die alte Fassung wird dabei automatisch deaktiviert und kann danach gelöscht werden. Termine, Bilder, Seiten mit dem Block, Shortcodes und die Adressen der Terminseiten bleiben, wie sie sind. Eigene Filter `clesk_termine_…` heißen jetzt `termine_tickets_…`.
 
 ## Terminseiten
 
@@ -73,7 +73,7 @@ Bis Version 1.5.0 hieß das Plugin „Termine & Tickets“ (Ordner `clesk-termin
 - Wer die Adresse im Bearbeiten-Fenster von Hand ändert, behält sie. Feld leeren stellt die Automatik wieder her. Eine von Hand gesetzte Adresse, die genau dem Titel entspricht, gilt als automatisch und wird ersetzt.
 - „Alle Termine“ auf der Terminseite führt zur veröffentlichten Seite mit dem Block „Termine“ und springt dort zur Liste. Gibt es mehrere, gewinnt die mit der vollständigen Liste.
 - Termine haben kein Archiv und keinen Feed: Sammeladressen wie `/?post_type=clesk_termin` leiten zur Übersicht um.
-- Die Basis `termine` belegt alle Adressen unterhalb von `/termine/`. Eine vorhandene Seite `/termine/` bleibt erreichbar, ihre Unterseiten nicht. Wer das braucht, wählt über `terminblock_slug` eine andere Basis.
+- Die Basis `termine` belegt alle Adressen unterhalb von `/termine/`. Eine vorhandene Seite `/termine/` bleibt erreichbar, ihre Unterseiten nicht. Wer das braucht, wählt über `termine_tickets_slug` eine andere Basis.
 - Die Seite nutzt die Einzelansicht des Themes (Kopf, Fuß, Inhaltsbreite) und ersetzt nur den Inhalt. Bei GeneratePress gibt das Plugin die Überschrift selbst aus und blendet Seitenleiste und Beitragsbild des Themes aus; andere Themes zeigen ihren eigenen Titel. Ist die Überschrift in GeneratePress für die Seite abgeschaltet (Inhaltstitel im Layout-Kasten des Termins oder die Option „Disable title“ eines Elements aus GP Premium), lässt auch das Plugin sie weg.
 - Suchmaschinen: Vergangene, geschlossene, passwortgeschützte und undatierte Termine tragen „noindex“ und stehen nicht in der Sitemap. Kommende Termine stehen drin, damit Google neue Terminseiten schnell findet.
 - Ist ein SEO-Plugin aktiv (Yoast SEO, Rank Math, SEOPress, All in One SEO, The SEO Framework, Slim SEO), überlässt das Plugin ihm Seitentitel, Beschreibung und Open-Graph-Daten. Die strukturierten Daten gibt es weiterhin aus.
@@ -124,7 +124,7 @@ Für Stellen ohne Block-Editor:
 | `ticket_text` | Beschriftung des Ticket-Buttons | `Tickets` |
 | `leer_text` | Text ohne Termine | `Aktuell sind keine Termine geplant.` |
 
-`[terminblock]` funktioniert gleich und ist für den Fall gedacht, dass ein anderes Plugin `[termine]` schon belegt.
+`[termine_tickets]` funktioniert gleich und ist für den Fall gedacht, dass ein anderes Plugin `[termine]` schon belegt.
 
 ## Anpassen
 
@@ -134,12 +134,12 @@ Filter für Entwickler (vor `init` registrieren, zum Beispiel in der `functions.
 
 | Filter | Wirkung | Standard |
 |---|---|---|
-| `terminblock_single_pages` | Eigene Seite je Termin an oder aus | `true` |
-| `terminblock_slug` | Erster Teil der Adresse der Terminseiten | `termine` |
-| `terminblock_overview_url` | Ziel von „Alle Termine“ auf der Terminseite | automatisch erkannt |
-| `terminblock_performer` | Künstlername in den strukturierten Daten | Website-Titel bis zum ersten Trenner |
-| `terminblock_output_meta` | Seitentitel, Beschreibung und Open Graph der Terminseiten ausgeben | `true` ohne SEO-Plugin |
-| `terminblock_single_print_title` | Überschrift der Terminseite selbst ausgeben | `true` bei GeneratePress und vorhandenem Titel, solange das Theme die Überschrift dort nicht abgeschaltet hat |
+| `termine_tickets_single_pages` | Eigene Seite je Termin an oder aus | `true` |
+| `termine_tickets_slug` | Erster Teil der Adresse der Terminseiten | `termine` |
+| `termine_tickets_overview_url` | Ziel von „Alle Termine“ auf der Terminseite | automatisch erkannt |
+| `termine_tickets_performer` | Künstlername in den strukturierten Daten | Website-Titel bis zum ersten Trenner |
+| `termine_tickets_output_meta` | Seitentitel, Beschreibung und Open Graph der Terminseiten ausgeben | `true` ohne SEO-Plugin |
+| `termine_tickets_single_print_title` | Überschrift der Terminseite selbst ausgeben | `true` bei GeneratePress und vorhandenem Titel, solange das Theme die Überschrift dort nicht abgeschaltet hat |
 
 ## Datenmodell
 
@@ -163,13 +163,13 @@ Beitragstyp `clesk_termin`. Titel ist das Programm, Inhalt die Beschreibung, Bei
 
 ## Entwicklung
 
-Kein Build-Schritt: Das Editor-Skript nutzt die globalen `wp.*`-Pakete, die Abhängigkeiten stehen in `blocks/termine/index.asset.php`. Die Installationsdatei `dist/terminblock.zip` baut `bash scripts/build-zip.sh`.
+Kein Build-Schritt: Das Editor-Skript nutzt die globalen `wp.*`-Pakete, die Abhängigkeiten stehen in `blocks/termine/index.asset.php`. Die Installationsdatei `dist/wp-termine-tickets.zip` baut `bash scripts/build-zip.sh`.
 
 Lokaler Test mit WordPress Playground (Node.js nötig, Port frei wählbar):
 
 ```bash
 npx @wp-playground/cli@latest server --port=9410 --login \
-  --mount="$PWD/terminblock:/wordpress/wp-content/plugins/terminblock"
+  --mount="$PWD/wp-termine-tickets:/wordpress/wp-content/plugins/wp-termine-tickets"
 ```
 
 Danach im Playground das Plugin aktivieren, Termine anlegen und den Block auf einer Seite einfügen.
@@ -180,7 +180,7 @@ Startet dasselbe mit GeneratePress, deutscher Oberfläche und elf erfundenen Ter
 
 ```bash
 npx @wp-playground/cli@latest server --port=9410 --login \
-  --mount="$PWD/terminblock:/wordpress/wp-content/plugins/terminblock" \
+  --mount="$PWD/wp-termine-tickets:/wordpress/wp-content/plugins/wp-termine-tickets" \
   --mount="$PWD/scripts/demo:/demo" \
   --blueprint="$PWD/scripts/demo/blueprint.json"
 ```
@@ -193,4 +193,4 @@ Die Haftung für Schäden, die aus der Nutzung oder Anpassung des Plugins entste
 
 ## Lizenz
 
-GPL-2.0-or-later, siehe `LICENSE`. Die Symbole stammen aus Lucide (ISC-Lizenz), siehe `terminblock/ICONS-LICENSE.txt`.
+GPL-2.0-or-later, siehe `LICENSE`. Die Symbole stammen aus Lucide (ISC-Lizenz), siehe `wp-termine-tickets/ICONS-LICENSE.txt`.

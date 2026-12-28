@@ -2,7 +2,7 @@
 /**
  * Block „Termine“ und Shortcode [termine].
  *
- * @package Terminblock
+ * @package Termine_Tickets
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Registriert Block und Shortcode.
  */
-final class Terminblock_Block {
+final class Termine_Tickets_Block {
 
 	/**
 	 * Steht so im Inhalt vorhandener Seiten, deshalb nicht umbenennen.
@@ -40,10 +40,10 @@ final class Terminblock_Block {
 				'align'  => array( 'wide', 'full' ),
 			);
 		}
-		register_block_type( TERMINBLOCK_DIR . 'blocks/termine', $args );
+		register_block_type( TERMINE_TICKETS_DIR . 'blocks/termine', $args );
 
-		add_shortcode( 'terminblock', array( __CLASS__, 'shortcode' ) );
-		// Aus der Zeit als „Termine & Tickets“, steht noch in vorhandenen Seiten.
+		add_shortcode( 'termine_tickets', array( __CLASS__, 'shortcode' ) );
+		// Name bis Version 1.5.0, steht noch in vorhandenen Seiten.
 		add_shortcode( 'clesk_termine', array( __CLASS__, 'shortcode' ) );
 		if ( ! shortcode_exists( 'termine' ) ) {
 			add_shortcode( 'termine', array( __CLASS__, 'shortcode' ) );
@@ -57,7 +57,7 @@ final class Terminblock_Block {
 	 * @return string
 	 */
 	public static function render_block( $attributes ) {
-		return Terminblock_Render::render( (array) $attributes, true );
+		return Termine_Tickets_Render::render( (array) $attributes, true );
 	}
 
 	/**
@@ -65,15 +65,15 @@ final class Terminblock_Block {
 	 */
 	public static function editor_data() {
 		$data = array(
-			'programs'  => Terminblock_Events::distinct_titles( true ),
-			'singlePages' => Terminblock_Events::has_single_pages(),
-			'searchMin'   => Terminblock_Render::SEARCH_MIN,
-			'manageUrl' => admin_url( 'edit.php?post_type=' . Terminblock_Events::POST_TYPE ),
-			'newUrl'    => admin_url( 'post-new.php?post_type=' . Terminblock_Events::POST_TYPE ),
+			'programs'  => Termine_Tickets_Events::distinct_titles( true ),
+			'singlePages' => Termine_Tickets_Events::has_single_pages(),
+			'searchMin'   => Termine_Tickets_Render::SEARCH_MIN,
+			'manageUrl' => admin_url( 'edit.php?post_type=' . Termine_Tickets_Events::POST_TYPE ),
+			'newUrl'    => admin_url( 'post-new.php?post_type=' . Termine_Tickets_Events::POST_TYPE ),
 		);
 		wp_add_inline_script(
 			generate_block_asset_handle( self::NAME, 'editorScript' ),
-			'window.terminblock = ' . wp_json_encode( $data ) . ';',
+			'window.termineTickets = ' . wp_json_encode( $data ) . ';',
 			'before'
 		);
 	}
@@ -138,7 +138,7 @@ final class Terminblock_Block {
 		wp_enqueue_style( generate_block_asset_handle( self::NAME, 'style' ) );
 		wp_enqueue_script( generate_block_asset_handle( self::NAME, 'viewScript' ) );
 
-		return Terminblock_Render::render( $block_atts, false );
+		return Termine_Tickets_Render::render( $block_atts, false );
 	}
 
 	/**

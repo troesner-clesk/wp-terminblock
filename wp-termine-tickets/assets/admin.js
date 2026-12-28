@@ -194,7 +194,7 @@
 	var priceError = document.getElementById( 'ctt-price-error' );
 	var number = data.number || {};
 
-	// Gleiche Regeln wie Terminblock_Events::sanitize_price(). Liefert '' (leer), die Zahl mit Punkt oder null (unlesbar).
+	// Gleiche Regeln wie Termine_Tickets_Events::sanitize_price(). Liefert '' (leer), die Zahl mit Punkt oder null (unlesbar).
 	function parsePrice( raw ) {
 		var value = String( raw ).trim().toLowerCase();
 		var m, whole, dec;
@@ -225,7 +225,7 @@
 		return dec ? whole + '.' + dec : whole;
 	}
 
-	// Wie Terminblock_Render::amount(): ganze Euro ohne, sonst mit zwei Nachkommastellen.
+	// Wie Termine_Tickets_Render::amount(): ganze Euro ohne, sonst mit zwei Nachkommastellen.
 	function formatPrice( value ) {
 		var parts = value.split( '.' );
 		var whole = parts[ 0 ].replace( /\B(?=(\d{3})+(?!\d))/g, number.thousands || '' );

@@ -2,7 +2,7 @@
 /**
  * Datenmodell: Beitragstyp „Termin“, Metafelder, Bereinigung und Abfragen.
  *
- * @package Terminblock
+ * @package Termine_Tickets
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Beitragstyp und Datenzugriff.
  */
-final class Terminblock_Events {
+final class Termine_Tickets_Events {
 
 	/**
 	 * Steht so in der Datenbank bestehender Websites, deshalb nicht umbenennen.
@@ -30,12 +30,12 @@ final class Terminblock_Events {
 	/**
 	 * Option: Stand, für den die Permalink-Regeln zuletzt neu geschrieben wurden.
 	 */
-	const OPTION_REWRITE = 'terminblock_rewrite';
+	const OPTION_REWRITE = 'termine_tickets_rewrite';
 
 	/**
 	 * Zwischenspeicher: Seite mit der Terminübersicht.
 	 */
-	const TRANSIENT_OVERVIEW = 'terminblock_overview';
+	const TRANSIENT_OVERVIEW = 'termine_tickets_overview';
 
 	/**
 	 * Feldname => Metaschlüssel.
@@ -81,12 +81,12 @@ final class Terminblock_Events {
 	}
 
 	/**
-	 * Hat jeder Termin eine eigene Seite? Abschaltbar über den Filter terminblock_single_pages.
+	 * Hat jeder Termin eine eigene Seite? Abschaltbar über den Filter termine_tickets_single_pages.
 	 *
 	 * @return bool
 	 */
 	public static function has_single_pages() {
-		return (bool) apply_filters( 'terminblock_single_pages', true );
+		return (bool) apply_filters( 'termine_tickets_single_pages', true );
 	}
 
 	/**
@@ -95,7 +95,7 @@ final class Terminblock_Events {
 	 * @return string
 	 */
 	public static function rewrite_slug() {
-		$slug = sanitize_title( (string) apply_filters( 'terminblock_slug', 'termine' ) );
+		$slug = sanitize_title( (string) apply_filters( 'termine_tickets_slug', 'termine' ) );
 		// Prozentkodierte (nicht lateinische) Werte ergäben unbrauchbare Permalink-Regeln.
 		return ( '' !== $slug && false === strpos( $slug, '%' ) ) ? $slug : 'termine';
 	}
@@ -105,7 +105,7 @@ final class Terminblock_Events {
 	 * Läuft auch nach einem Update per ZIP, bei dem kein Aktivierungs-Hook feuert.
 	 */
 	public static function maybe_flush_rewrite() {
-		$state = TERMINBLOCK_VERSION . '|' . ( self::has_single_pages() ? self::rewrite_slug() : '-' );
+		$state = TERMINE_TICKETS_VERSION . '|' . ( self::has_single_pages() ? self::rewrite_slug() : '-' );
 		if ( get_option( self::OPTION_REWRITE ) !== $state ) {
 			flush_rewrite_rules( false );
 			update_option( self::OPTION_REWRITE, $state, true );
@@ -113,10 +113,10 @@ final class Terminblock_Events {
 	}
 
 	/**
-	 * Beim Aktivieren die frühere Fassung „Termine & Tickets“ (bis 1.5.0) abschalten, sonst erscheint alles doppelt.
+	 * Beim Aktivieren frühere Fassungen abschalten, sonst erscheint alles doppelt: bis 1.5.0 Ordner clesk-termine, 2.0.0 Ordner terminblock.
 	 */
 	public static function activate() {
-		deactivate_plugins( 'clesk-termine/clesk-termine.php' );
+		deactivate_plugins( array( 'clesk-termine/clesk-termine.php', 'terminblock/terminblock.php' ) );
 	}
 
 	/**
@@ -127,7 +127,7 @@ final class Terminblock_Events {
 		flush_rewrite_rules( false );
 		delete_option( self::OPTION_REWRITE );
 		delete_transient( self::TRANSIENT_OVERVIEW );
-		wp_clear_scheduled_hook( Terminblock_Single::DAILY_HOOK );
+		wp_clear_scheduled_hook( Termine_Tickets_Single::DAILY_HOOK );
 	}
 
 	/**
@@ -140,27 +140,27 @@ final class Terminblock_Events {
 			self::POST_TYPE,
 			array(
 				'labels'              => array(
-					'name'                  => __( 'Termine', 'terminblock' ),
-					'singular_name'         => __( 'Termin', 'terminblock' ),
-					'menu_name'             => __( 'Termine', 'terminblock' ),
-					'name_admin_bar'        => __( 'Termin', 'terminblock' ),
-					'add_new'               => __( 'Neuer Termin', 'terminblock' ),
-					'add_new_item'          => __( 'Neuen Termin anlegen', 'terminblock' ),
-					'edit_item'             => __( 'Termin bearbeiten', 'terminblock' ),
-					'new_item'              => __( 'Neuer Termin', 'terminblock' ),
-					'all_items'             => __( 'Alle Termine', 'terminblock' ),
-					'search_items'          => __( 'Termine durchsuchen', 'terminblock' ),
-					'not_found'             => __( 'Keine Termine gefunden.', 'terminblock' ),
-					'not_found_in_trash'    => __( 'Keine Termine im Papierkorb.', 'terminblock' ),
-					'featured_image'        => __( 'Bild (optional)', 'terminblock' ),
-					'set_featured_image'    => __( 'Bild festlegen', 'terminblock' ),
-					'remove_featured_image' => __( 'Bild entfernen', 'terminblock' ),
-					'use_featured_image'    => __( 'Als Bild verwenden', 'terminblock' ),
-					'item_published'        => __( 'Termin veröffentlicht.', 'terminblock' ),
-					'item_updated'          => __( 'Termin aktualisiert.', 'terminblock' ),
-					'view_item'             => __( 'Termin ansehen', 'terminblock' ),
+					'name'                  => __( 'Termine', 'wp-termine-tickets' ),
+					'singular_name'         => __( 'Termin', 'wp-termine-tickets' ),
+					'menu_name'             => __( 'Termine', 'wp-termine-tickets' ),
+					'name_admin_bar'        => __( 'Termin', 'wp-termine-tickets' ),
+					'add_new'               => __( 'Neuer Termin', 'wp-termine-tickets' ),
+					'add_new_item'          => __( 'Neuen Termin anlegen', 'wp-termine-tickets' ),
+					'edit_item'             => __( 'Termin bearbeiten', 'wp-termine-tickets' ),
+					'new_item'              => __( 'Neuer Termin', 'wp-termine-tickets' ),
+					'all_items'             => __( 'Alle Termine', 'wp-termine-tickets' ),
+					'search_items'          => __( 'Termine durchsuchen', 'wp-termine-tickets' ),
+					'not_found'             => __( 'Keine Termine gefunden.', 'wp-termine-tickets' ),
+					'not_found_in_trash'    => __( 'Keine Termine im Papierkorb.', 'wp-termine-tickets' ),
+					'featured_image'        => __( 'Bild (optional)', 'wp-termine-tickets' ),
+					'set_featured_image'    => __( 'Bild festlegen', 'wp-termine-tickets' ),
+					'remove_featured_image' => __( 'Bild entfernen', 'wp-termine-tickets' ),
+					'use_featured_image'    => __( 'Als Bild verwenden', 'wp-termine-tickets' ),
+					'item_published'        => __( 'Termin veröffentlicht.', 'wp-termine-tickets' ),
+					'item_updated'          => __( 'Termin aktualisiert.', 'wp-termine-tickets' ),
+					'view_item'             => __( 'Termin ansehen', 'wp-termine-tickets' ),
 				),
-				'description'         => __( 'Veranstaltungen für den Block „Termine“.', 'terminblock' ),
+				'description'         => __( 'Veranstaltungen für den Block „Termine“.', 'wp-termine-tickets' ),
 				// Mit eigener Seite je Termin öffentlich, sonst reine Datenquelle für den Block.
 				'public'              => $single,
 				'publicly_queryable'  => $single,
@@ -237,14 +237,14 @@ final class Terminblock_Events {
 	 */
 	public static function statuses() {
 		return array(
-			''          => __( 'Normal', 'terminblock' ),
-			'few'       => __( 'Wenige Tickets', 'terminblock' ),
-			'soldout'   => __( 'Ausverkauft', 'terminblock' ),
-			'extra'     => __( 'Zusatztermin', 'terminblock' ),
-			'moved'     => __( 'Verlegt', 'terminblock' ),
-			'cancelled' => __( 'Abgesagt', 'terminblock' ),
-			'free'      => __( 'Eintritt frei', 'terminblock' ),
-			'private'   => __( 'Geschlossene Veranstaltung', 'terminblock' ),
+			''          => __( 'Normal', 'wp-termine-tickets' ),
+			'few'       => __( 'Wenige Tickets', 'wp-termine-tickets' ),
+			'soldout'   => __( 'Ausverkauft', 'wp-termine-tickets' ),
+			'extra'     => __( 'Zusatztermin', 'wp-termine-tickets' ),
+			'moved'     => __( 'Verlegt', 'wp-termine-tickets' ),
+			'cancelled' => __( 'Abgesagt', 'wp-termine-tickets' ),
+			'free'      => __( 'Eintritt frei', 'wp-termine-tickets' ),
+			'private'   => __( 'Geschlossene Veranstaltung', 'wp-termine-tickets' ),
 		);
 	}
 
@@ -901,7 +901,7 @@ final class Terminblock_Events {
 	 * @return string Leer, wenn keine Übersicht gefunden wurde.
 	 */
 	public static function overview_url() {
-		$filtered = apply_filters( 'terminblock_overview_url', null );
+		$filtered = apply_filters( 'termine_tickets_overview_url', null );
 		if ( null !== $filtered ) {
 			return (string) $filtered;
 		}
@@ -941,7 +941,7 @@ final class Terminblock_Events {
 		$rows = $wpdb->get_results(
 			"SELECT ID, post_content FROM {$wpdb->posts}
 			WHERE post_status = 'publish' AND post_type IN ('page','post')
-			AND ( post_content LIKE '%<!-- wp:clesk/termine%' OR post_content LIKE '%[termine%' OR post_content LIKE '%[terminblock%' OR post_content LIKE '%[clesk\\_termine%' )
+			AND ( post_content LIKE '%<!-- wp:clesk/termine%' OR post_content LIKE '%[termine%' OR post_content LIKE '%[clesk\\_termine%' )
 			ORDER BY post_type = 'page' DESC, menu_order ASC, ID ASC LIMIT 20"
 		);
 

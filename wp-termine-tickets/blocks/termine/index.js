@@ -10,7 +10,7 @@
 	var useBlockProps = wp.blockEditor.useBlockProps;
 	var c = wp.components;
 	var ServerSideRender = wp.serverSideRender;
-	var data = window.terminblock || {};
+	var data = window.termineTickets || {};
 
 	var designOptions = [
 		{ label: 'Karten', value: 'karten' },

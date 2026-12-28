@@ -4,7 +4,7 @@
 	"steps": [
 		{ "step": "setSiteLanguage", "language": "de_DE" },
 		{ "step": "installTheme", "themeData": { "resource": "wordpress.org/themes", "slug": "generatepress" }, "options": { "activate": true } },
-		{ "step": "activatePlugin", "pluginPath": "terminblock/terminblock.php" },
+		{ "step": "activatePlugin", "pluginPath": "wp-termine-tickets/wp-termine-tickets.php" },
 		{ "step": "runPHP", "code": "<?php require '/demo/seed.php';" }
 	]
 }

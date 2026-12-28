@@ -2,7 +2,7 @@
 /**
  * HTML-Ausgabe der Terminliste für Block und Shortcode.
  *
- * @package Terminblock
+ * @package Termine_Tickets
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Rendert die Terminliste in drei Designs.
  */
-final class Terminblock_Render {
+final class Termine_Tickets_Render {
 
 	const DESIGNS = array( 'karten', 'liste', 'ticket' );
 	const RANGES  = array( 'upcoming', 'past', 'all' );
@@ -55,8 +55,8 @@ final class Terminblock_Render {
 			'program'      => '',
 			'limit'        => 0,
 			'exclude'      => 0,
-			'ticketLabel'  => __( 'Tickets', 'terminblock' ),
-			'emptyText'    => __( 'Aktuell sind keine Termine geplant.', 'terminblock' ),
+			'ticketLabel'  => __( 'Tickets', 'wp-termine-tickets' ),
+			'emptyText'    => __( 'Aktuell sind keine Termine geplant.', 'wp-termine-tickets' ),
 		);
 	}
 
@@ -96,7 +96,7 @@ final class Terminblock_Render {
 	 */
 	public static function render( array $atts, $is_block = false ) {
 		$a      = self::normalize( $atts );
-		$events = Terminblock_Events::query(
+		$events = Termine_Tickets_Events::query(
 			array(
 				'range'   => $a['range'],
 				'program' => $a['program'],
@@ -126,9 +126,9 @@ final class Terminblock_Render {
 			'id'            => $uid,
 			'class'         => 'ctt ctt--' . $a['design'] . ( $a['groupByMonth'] ? '' : ' ctt--full-dates' ),
 			'data-ctt'      => '1',
-			'data-ctt-one'  => __( '1 Termin', 'terminblock' ),
+			'data-ctt-one'  => __( '1 Termin', 'wp-termine-tickets' ),
 			/* translators: %d: Anzahl der Termine. */
-			'data-ctt-many' => __( '%d Termine', 'terminblock' ),
+			'data-ctt-many' => __( '%d Termine', 'wp-termine-tickets' ),
 		);
 		$inner_html = '';
 		foreach ( $inner as $name => $value ) {
@@ -147,10 +147,10 @@ final class Terminblock_Render {
 			if ( '' !== $a['emptyText'] ) {
 				$html .= '<p class="ctt-empty">' . esc_html( $a['emptyText'] ) . '</p>';
 			} elseif ( $editor ) {
-				$html .= '<p class="ctt-editor-hint">' . esc_html__( 'Keine Termine für diese Auswahl. Auf der Website bleibt der Block leer.', 'terminblock' ) . '</p>';
+				$html .= '<p class="ctt-editor-hint">' . esc_html__( 'Keine Termine für diese Auswahl. Auf der Website bleibt der Block leer.', 'wp-termine-tickets' ) . '</p>';
 			}
 			if ( $editor ) {
-				$html .= '<p class="ctt-editor-hint">' . esc_html__( 'Termine werden im Menü „Termine“ angelegt. Hier erscheinen nur veröffentlichte Termine.', 'terminblock' ) . '</p>';
+				$html .= '<p class="ctt-editor-hint">' . esc_html__( 'Termine werden im Menü „Termine“ angelegt. Hier erscheinen nur veröffentlichte Termine.', 'wp-termine-tickets' ) . '</p>';
 			}
 		} else {
 			$html .= '<div class="ctt-groups' . ( $has_media ? ' ctt-groups--media' : '' ) . '">';
@@ -169,13 +169,13 @@ final class Terminblock_Render {
 
 			if ( $filters || $search ) {
 				if ( $search && $filters ) {
-					$reset = __( 'Suche und Filter zurücksetzen', 'terminblock' );
+					$reset = __( 'Suche und Filter zurücksetzen', 'wp-termine-tickets' );
 				} elseif ( $search ) {
-					$reset = __( 'Suche zurücksetzen', 'terminblock' );
+					$reset = __( 'Suche zurücksetzen', 'wp-termine-tickets' );
 				} else {
-					$reset = __( 'Filter zurücksetzen', 'terminblock' );
+					$reset = __( 'Filter zurücksetzen', 'wp-termine-tickets' );
 				}
-				$html .= '<div class="ctt-empty ctt-empty--filter" hidden><p>' . esc_html__( 'Keine Termine gefunden.', 'terminblock' ) . '</p>'
+				$html .= '<div class="ctt-empty ctt-empty--filter" hidden><p>' . esc_html__( 'Keine Termine gefunden.', 'wp-termine-tickets' ) . '</p>'
 					. '<button type="button" class="ctt-reset ctt-reset--inline">' . esc_html( $reset ) . '</button></div>';
 			}
 		}
@@ -276,29 +276,29 @@ final class Terminblock_Render {
 	 */
 	private static function filters_html( array $filters, $search, $uid, $editor ) {
 		$meta = array(
-			'city'  => array( __( 'Stadt', 'terminblock' ), __( 'Alle Städte', 'terminblock' ), 'pin' ),
-			'venue' => array( __( 'Location', 'terminblock' ), __( 'Alle Locations', 'terminblock' ), 'venue' ),
-			'month' => array( __( 'Monat', 'terminblock' ), __( 'Alle Monate', 'terminblock' ), 'calendar' ),
+			'city'  => array( __( 'Stadt', 'wp-termine-tickets' ), __( 'Alle Städte', 'wp-termine-tickets' ), 'pin' ),
+			'venue' => array( __( 'Location', 'wp-termine-tickets' ), __( 'Alle Locations', 'wp-termine-tickets' ), 'venue' ),
+			'month' => array( __( 'Monat', 'wp-termine-tickets' ), __( 'Alle Monate', 'wp-termine-tickets' ), 'calendar' ),
 		);
 
 		// Mit Suchfeld klappen die Filter in schmalen Containern hinter einen Knopf neben der Suche (nur per CSS, breit stehen sie direkt in der Leiste).
 		$toggle = $search && $filters;
 
-		$html = '<div class="ctt-filters' . ( $toggle ? ' ctt-filters--toggle' : '' ) . '" role="group" aria-label="' . esc_attr__( 'Termine filtern', 'terminblock' ) . '"' . ( $editor ? '' : ' hidden' ) . '>';
+		$html = '<div class="ctt-filters' . ( $toggle ? ' ctt-filters--toggle' : '' ) . '" role="group" aria-label="' . esc_attr__( 'Termine filtern', 'wp-termine-tickets' ) . '"' . ( $editor ? '' : ' hidden' ) . '>';
 		if ( $search ) {
 			$id    = $uid . '-search';
 			$html .= '<div class="ctt-search">';
-			$html .= '<label class="ctt-sr" for="' . esc_attr( $id ) . '">' . esc_html__( 'Termine durchsuchen', 'terminblock' ) . '</label>';
+			$html .= '<label class="ctt-sr" for="' . esc_attr( $id ) . '">' . esc_html__( 'Termine durchsuchen', 'wp-termine-tickets' ) . '</label>';
 			$html .= self::icon( 'search', 'ctt-search__icon' );
 			$html .= '<input type="search" id="' . esc_attr( $id ) . '" class="ctt-search__input" data-ctt-search'
-				. ' placeholder="' . esc_attr__( 'Ort, Programm, Location', 'terminblock' ) . '"'
+				. ' placeholder="' . esc_attr__( 'Ort, Programm, Location', 'wp-termine-tickets' ) . '"'
 				. ' autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">';
 			$html .= '</div>';
 		}
 		if ( $toggle ) {
 			$panel = $uid . '-panel';
-			$html .= '<button type="button" class="ctt-filters__toggle" aria-expanded="false" aria-controls="' . esc_attr( $panel ) . '" title="' . esc_attr__( 'Filter', 'terminblock' ) . '">'
-				. self::icon( 'sliders' ) . '<span class="ctt-sr">' . esc_html__( 'Filter', 'terminblock' ) . '</span><span class="ctt-filters__badge" hidden></span></button>';
+			$html .= '<button type="button" class="ctt-filters__toggle" aria-expanded="false" aria-controls="' . esc_attr( $panel ) . '" title="' . esc_attr__( 'Filter', 'wp-termine-tickets' ) . '">'
+				. self::icon( 'sliders' ) . '<span class="ctt-sr">' . esc_html__( 'Filter', 'wp-termine-tickets' ) . '</span><span class="ctt-filters__badge" hidden></span></button>';
 			$html .= '<div class="ctt-filters__panel" id="' . esc_attr( $panel ) . '">';
 		}
 		foreach ( $filters as $key => $options ) {
@@ -316,7 +316,7 @@ final class Terminblock_Render {
 		if ( $toggle ) {
 			$html .= '</div>';
 		}
-		$html .= '<button type="button" class="ctt-reset" hidden>' . self::icon( 'close' ) . '<span>' . esc_html__( 'Zurücksetzen', 'terminblock' ) . '</span></button>';
+		$html .= '<button type="button" class="ctt-reset" hidden>' . self::icon( 'close' ) . '<span>' . esc_html__( 'Zurücksetzen', 'wp-termine-tickets' ) . '</span></button>';
 		$html .= '<p class="ctt-count" aria-live="polite"></p>';
 		$html .= '</div>';
 		return $html;
@@ -411,7 +411,7 @@ final class Terminblock_Render {
 				$main = $weekday . ', ' . wp_date( $a['groupByMonth'] ? 'd.m.' : 'd.m.Y', $ts );
 				return '<span class="ctt-date__main">' . esc_html( $main ) . '</span>'
 					/* translators: %s: Uhrzeit. */
-					. ( '' !== $time ? '<span class="ctt-date__meta">' . esc_html( sprintf( __( '%s Uhr', 'terminblock' ), $time ) ) . '</span>' : '' );
+					. ( '' !== $time ? '<span class="ctt-date__meta">' . esc_html( sprintf( __( '%s Uhr', 'wp-termine-tickets' ), $time ) ) . '</span>' : '' );
 
 			case 'ticket':
 				return '<span class="ctt-date__weekday">' . esc_html( $weekday ) . '</span>'
@@ -486,7 +486,7 @@ final class Terminblock_Render {
 			$city = '' !== $e['city'] ? '<p class="ctt-event__city">' . esc_html( $e['city'] ) . '</p>' : '';
 			// Geschütztes Leerzeichen: „Uhr“ rutscht beim Umbrechen nie allein in die nächste Zeile.
 			/* translators: %s: Uhrzeit. */
-			$time  = '' !== $e['time'] ? str_replace( ' ', "\xC2\xA0", sprintf( __( '%s Uhr', 'terminblock' ), $e['time'] ) ) : '';
+			$time  = '' !== $e['time'] ? str_replace( ' ', "\xC2\xA0", sprintf( __( '%s Uhr', 'wp-termine-tickets' ), $e['time'] ) ) : '';
 			$where = implode( ', ', array_filter( array( $e['venue'], $time ), 'strlen' ) );
 			$venue = '' !== $where ? '<p class="ctt-event__venue">' . esc_html( $where ) . '</p>' : '';
 			// Status und Preis stehen breit bei den Aktionen (actions_html()). Die kompakte Karte in schmalen
@@ -521,7 +521,7 @@ final class Terminblock_Render {
 	 * @return string
 	 */
 	public static function badge_html( array $e ) {
-		$label = Terminblock_Events::status_label( $e['status'] );
+		$label = Termine_Tickets_Events::status_label( $e['status'] );
 		return '' !== $label ? '<span class="ctt-badge ctt-badge--' . esc_attr( $e['status'] ) . '">' . esc_html( $label ) . '</span>' : '';
 	}
 
@@ -538,9 +538,9 @@ final class Terminblock_Render {
 
 		if ( $detail && '' !== $e['title'] ) {
 			// Gleiches Ziel wie der verlinkte Titel, deshalb für Tastatur und Screenreader ausgeblendet.
-			$html .= '<a class="ctt-icon ctt-icon--info" href="' . esc_url( $e['url'] ) . '" tabindex="-1" aria-hidden="true" title="' . esc_attr__( 'Details', 'terminblock' ) . '">' . self::icon( 'info' ) . '</a>';
+			$html .= '<a class="ctt-icon ctt-icon--info" href="' . esc_url( $e['url'] ) . '" tabindex="-1" aria-hidden="true" title="' . esc_attr__( 'Details', 'wp-termine-tickets' ) . '">' . self::icon( 'info' ) . '</a>';
 		} elseif ( $detail ) {
-			$html .= '<a class="ctt-icon ctt-icon--info" href="' . esc_url( $e['url'] ) . '" aria-label="' . esc_attr__( 'Details zu diesem Termin', 'terminblock' ) . '" title="' . esc_attr__( 'Details', 'terminblock' ) . '">' . self::icon( 'info' ) . '</a>';
+			$html .= '<a class="ctt-icon ctt-icon--info" href="' . esc_url( $e['url'] ) . '" aria-label="' . esc_attr__( 'Details zu diesem Termin', 'wp-termine-tickets' ) . '" title="' . esc_attr__( 'Details', 'wp-termine-tickets' ) . '">' . self::icon( 'info' ) . '</a>';
 		} elseif ( '' !== $e['info_url'] ) {
 			$html .= self::info_link_html( $e, 'ctt-icon ctt-icon--info', false );
 		}
@@ -589,11 +589,11 @@ final class Terminblock_Render {
 			return '';
 		}
 		if ( 0.0 === (float) $price ) {
-			return __( 'Eintritt frei', 'terminblock' );
+			return __( 'Eintritt frei', 'wp-termine-tickets' );
 		}
 		// Geschützte Leerzeichen: „€“ rutscht nie allein in die nächste Zeile.
 		/* translators: %s: Betrag, z. B. 18 oder 18,50. */
-		return str_replace( ' ', "\xC2\xA0", sprintf( __( 'ab %s €', 'terminblock' ), $amount ) );
+		return str_replace( ' ', "\xC2\xA0", sprintf( __( 'ab %s €', 'wp-termine-tickets' ), $amount ) );
 	}
 
 	/**
@@ -605,7 +605,7 @@ final class Terminblock_Render {
 	 */
 	public static function shows_price( array $e ) {
 		return isset( $e['price'] ) && '' !== $e['price'] && ! empty( $e['has_date'] ) && ! $e['is_past']
-			&& 'free' !== $e['status'] && ! in_array( $e['status'], Terminblock_Events::NO_TICKET_STATUSES, true );
+			&& 'free' !== $e['status'] && ! in_array( $e['status'], Termine_Tickets_Events::NO_TICKET_STATUSES, true );
 	}
 
 	/**
@@ -632,10 +632,10 @@ final class Terminblock_Render {
 			return '';
 		}
 		$external = self::is_external( $e['info_url'] );
-		$label    = __( 'Mehr Infos', 'terminblock' );
+		$label    = __( 'Mehr Infos', 'wp-termine-tickets' );
 		/* translators: %s: Programm. */
-		$aria  = sprintf( __( 'Mehr Infos zu %s', 'terminblock' ), '' !== $e['title'] ? $e['title'] : __( 'diesem Termin', 'terminblock' ) );
-		$aria .= $external ? ' ' . __( '(öffnet neues Fenster)', 'terminblock' ) : '';
+		$aria  = sprintf( __( 'Mehr Infos zu %s', 'wp-termine-tickets' ), '' !== $e['title'] ? $e['title'] : __( 'diesem Termin', 'wp-termine-tickets' ) );
+		$aria .= $external ? ' ' . __( '(öffnet neues Fenster)', 'wp-termine-tickets' ) : '';
 
 		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $e['info_url'] ) . '"' . ( $external ? ' target="_blank" rel="noopener"' : '' )
 			. ' aria-label="' . esc_attr( $aria ) . '"' . ( $with_label ? '' : ' title="' . esc_attr( $label ) . '"' ) . '>'
@@ -651,13 +651,13 @@ final class Terminblock_Render {
 	 * @return string
 	 */
 	public static function map_link_html( array $e, $class, $with_label ) {
-		$place = Terminblock_Events::place_line( $e );
+		$place = Termine_Tickets_Events::place_line( $e );
 		if ( '' === $place ) {
 			return '';
 		}
-		$label = __( 'Karte', 'terminblock' );
+		$label = __( 'Karte', 'wp-termine-tickets' );
 		/* translators: %s: Location und Anschrift. */
-		$aria = sprintf( __( 'Karte: %s (öffnet neues Fenster)', 'terminblock' ), $place );
+		$aria = sprintf( __( 'Karte: %s (öffnet neues Fenster)', 'wp-termine-tickets' ), $place );
 
 		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $place ) ) . '" target="_blank" rel="noopener"'
 			. ' aria-label="' . esc_attr( $aria ) . '"' . ( $with_label ? '' : ' title="' . esc_attr( $label ) . '"' ) . '>'
@@ -678,9 +678,9 @@ final class Terminblock_Render {
 			return '';
 		}
 		$share = self::share_data( $e );
-		$label = __( 'Teilen', 'terminblock' );
+		$label = __( 'Teilen', 'wp-termine-tickets' );
 		/* translators: %s: Programm, Datum und Ort. */
-		$aria = sprintf( __( 'Teilen: %s', 'terminblock' ), $share['text'] );
+		$aria = sprintf( __( 'Teilen: %s', 'wp-termine-tickets' ), $share['text'] );
 
 		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $href ) . '" data-ctt-share data-ctt-title="' . esc_attr( $share['title'] ) . '" data-ctt-text="' . esc_attr( $share['text'] ) . '" data-ctt-url="' . esc_url( $e['url'] ) . '"'
 			. ' aria-label="' . esc_attr( $aria ) . '"' . ( $with_label ? '' : ' title="' . esc_attr( $label ) . '"' ) . '>'
@@ -695,18 +695,18 @@ final class Terminblock_Render {
 	 */
 	public static function share_data( array $e ) {
 		// Ohne HTML-Entities: Der Text landet auch in Links zu WhatsApp und E-Mail.
-		$title = '' !== $e['title'] ? self::plain( $e['title'] ) : __( 'Termin', 'terminblock' );
+		$title = '' !== $e['title'] ? self::plain( $e['title'] ) : __( 'Termin', 'wp-termine-tickets' );
 		$when  = rtrim( wp_date( 'D', $e['timestamp'] ), '.' ) . ', ' . wp_date( 'd.m.Y', $e['timestamp'] );
 		if ( '' !== $e['time'] ) {
 			/* translators: %s: Uhrzeit. */
-			$when .= ', ' . sprintf( __( '%s Uhr', 'terminblock' ), $e['time'] );
+			$when .= ', ' . sprintf( __( '%s Uhr', 'wp-termine-tickets' ), $e['time'] );
 		}
 		$where = implode( ', ', array_filter( array( self::plain( $e['city'] ), self::plain( $e['venue'] ) ), 'strlen' ) );
 		$text  = '' !== $where
 			/* translators: 1: Programm, 2: Datum und Uhrzeit, 3: Stadt und Location. */
-			? sprintf( __( '%1$s am %2$s in %3$s', 'terminblock' ), $title, $when, $where )
+			? sprintf( __( '%1$s am %2$s in %3$s', 'wp-termine-tickets' ), $title, $when, $where )
 			/* translators: 1: Programm, 2: Datum und Uhrzeit. */
-			: sprintf( __( '%1$s am %2$s', 'terminblock' ), $title, $when );
+			: sprintf( __( '%1$s am %2$s', 'wp-termine-tickets' ), $title, $when );
 
 		return array(
 			'title' => $title,
@@ -727,14 +727,14 @@ final class Terminblock_Render {
 			return '';
 		}
 		$external = self::is_external( $e['ticket_url'] );
-		$what     = '' !== $e['title'] ? $e['title'] : __( 'diesen Termin', 'terminblock' );
+		$what     = '' !== $e['title'] ? $e['title'] : __( 'diesen Termin', 'wp-termine-tickets' );
 		$when     = wp_date( 'j. F Y', $e['timestamp'] );
 		$sr       = '' !== $e['city']
 			/* translators: 1: Programm, 2: Datum, 3: Stadt. */
-			? sprintf( __( 'für %1$s am %2$s in %3$s', 'terminblock' ), $what, $when, $e['city'] )
+			? sprintf( __( 'für %1$s am %2$s in %3$s', 'wp-termine-tickets' ), $what, $when, $e['city'] )
 			/* translators: 1: Programm, 2: Datum. */
-			: sprintf( __( 'für %1$s am %2$s', 'terminblock' ), $what, $when );
-		$sr .= $external ? ' ' . __( '(öffnet neues Fenster)', 'terminblock' ) : '';
+			: sprintf( __( 'für %1$s am %2$s', 'wp-termine-tickets' ), $what, $when );
+		$sr .= $external ? ' ' . __( '(öffnet neues Fenster)', 'wp-termine-tickets' ) : '';
 
 		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $e['ticket_url'] ) . '"' . ( $external ? ' target="_blank" rel="noopener"' : '' ) . '>'
 			. self::icon( 'ticket' ) . '<span>' . esc_html( $label ) . '</span><span class="ctt-sr"> ' . esc_html( $sr ) . '</span></a>';
@@ -747,7 +747,7 @@ final class Terminblock_Render {
 	 * @return bool
 	 */
 	public static function has_tickets( array $e ) {
-		return '' !== $e['ticket_url'] && ! $e['is_past'] && ! in_array( $e['status'], Terminblock_Events::NO_TICKET_STATUSES, true );
+		return '' !== $e['ticket_url'] && ! $e['is_past'] && ! in_array( $e['status'], Termine_Tickets_Events::NO_TICKET_STATUSES, true );
 	}
 
 	/**
@@ -781,7 +781,7 @@ final class Terminblock_Render {
 		$text = wp_date( 'l, j. F Y', $e['timestamp'] );
 		if ( '' !== $e['time'] ) {
 			/* translators: %s: Uhrzeit. */
-			$text .= ', ' . sprintf( __( '%s Uhr', 'terminblock' ), $e['time'] );
+			$text .= ', ' . sprintf( __( '%s Uhr', 'wp-termine-tickets' ), $e['time'] );
 		}
 		return $text;
 	}
@@ -800,7 +800,7 @@ final class Terminblock_Render {
 			return null;
 		}
 		if ( null === $performer ) {
-			$performer = (string) apply_filters( 'terminblock_performer', self::default_performer() );
+			$performer = (string) apply_filters( 'termine_tickets_performer', self::default_performer() );
 		}
 		$status = array(
 			'cancelled' => 'https://schema.org/EventCancelled',
@@ -852,7 +852,7 @@ final class Terminblock_Render {
 			}
 		}
 		// Angebot mit Ticket-Link oder Preis. Ohne Ticket-Link verweist es auf die Terminseite (Abendkasse).
-		$ticket_url = Terminblock_Events::absolute_url( $e['ticket_url'] );
+		$ticket_url = Termine_Tickets_Events::absolute_url( $e['ticket_url'] );
 		$price      = self::schema_price( $e );
 		if ( 'cancelled' !== $e['status'] && ( '' !== $ticket_url || '' !== $price ) ) {
 			$offer = array( '@type' => 'Offer' );

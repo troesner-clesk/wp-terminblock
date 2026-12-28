@@ -5,7 +5,7 @@
  * Die Termine liegen ab dem nächsten Monat in der Zukunft, damit die Listen immer gefüllt sind.
  * Auch Grundlage der Screenshots in der README.
  *
- * @package Terminblock
+ * @package Termine_Tickets
  */
 
 require_once '/wordpress/wp-load.php';
@@ -115,7 +115,7 @@ foreach ( $ctt_events as $ctt_e ) {
 		set_post_thumbnail( $ctt_id, $ctt_programs[ $ctt_title ]['image'] );
 	}
 	// Sortierschlüssel und Adresse der Terminseite aus den Metadaten ableiten.
-	Terminblock_Events::sync_start( $ctt_id );
+	Termine_Tickets_Events::sync_start( $ctt_id );
 	wp_update_post( array( 'ID' => $ctt_id ) );
 }
 
