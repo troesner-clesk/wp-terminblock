@@ -4,7 +4,7 @@
  *
  * Die Seite nutzt die Einzelansicht des Themes (Kopf, Fuß, Inhaltsbreite) und ersetzt nur den Inhalt.
  *
- * @package Clesk_Termine
+ * @package Terminblock
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -12,12 +12,12 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Einzelansicht eines Termins.
  */
-final class Clesk_Termine_Single {
+final class Terminblock_Single {
 
 	/**
 	 * Täglicher Lauf kurz nach Mitternacht: Sitemaps ohne die Termine vom Vortag.
 	 */
-	const DAILY_HOOK = 'clesk_termine_daily';
+	const DAILY_HOOK = 'terminblock_daily';
 
 	/**
 	 * Gibt die Terminseite die Überschrift selbst aus (statt des Themes)? null = noch nicht entschieden.
@@ -90,7 +90,7 @@ final class Clesk_Termine_Single {
 	 * @return bool
 	 */
 	private static function is_event_page() {
-		return Clesk_Termine_Events::has_single_pages() && is_singular( Clesk_Termine_Events::POST_TYPE );
+		return Terminblock_Events::has_single_pages() && is_singular( Terminblock_Events::POST_TYPE );
 	}
 
 	/**
@@ -163,7 +163,7 @@ final class Clesk_Termine_Single {
 			 * Soll die Terminseite die Überschrift (h1) selbst ausgeben?
 			 * Standard: bei GeneratePress, solange das Theme seine Überschrift dort nicht abgeschaltet hat.
 			 */
-			self::$print_title = (bool) apply_filters( 'clesk_termine_single_print_title', $own && self::$theme_title );
+			self::$print_title = (bool) apply_filters( 'terminblock_single_print_title', $own && self::$theme_title );
 		}
 		return self::$print_title;
 	}
@@ -200,10 +200,10 @@ final class Clesk_Termine_Single {
 	 * Es steht direkt hinter dem Kopf in der Seite, damit nichts nachträglich umspringt.
 	 */
 	public static function header_band_script() {
-		$file = CLESK_TERMINE_DIR . 'assets/headband.js';
+		$file = TERMINBLOCK_DIR . 'assets/headband.js';
 		$js   = is_readable( $file ) ? (string) file_get_contents( $file ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- lokale Plugin-Datei.
 		if ( '' !== $js ) {
-			wp_print_inline_script_tag( $js, array( 'id' => 'clesk-termine-headband' ) );
+			wp_print_inline_script_tag( $js, array( 'id' => 'terminblock-headband' ) );
 		}
 	}
 
@@ -216,10 +216,10 @@ final class Clesk_Termine_Single {
 			return;
 		}
 		$types = (array) get_query_var( 'post_type' );
-		if ( ! in_array( Clesk_Termine_Events::POST_TYPE, $types, true ) ) {
+		if ( ! in_array( Terminblock_Events::POST_TYPE, $types, true ) ) {
 			return;
 		}
-		$target = strtok( Clesk_Termine_Events::overview_url(), '#' );
+		$target = strtok( Terminblock_Events::overview_url(), '#' );
 		wp_safe_redirect( $target ? $target : home_url( '/' ), 302 );
 		exit;
 	}
@@ -228,8 +228,8 @@ final class Clesk_Termine_Single {
 	 * Styles und Skript des Blocks auch auf der Terminseite laden.
 	 */
 	public static function enqueue() {
-		wp_enqueue_style( generate_block_asset_handle( Clesk_Termine_Block::NAME, 'style' ) );
-		wp_enqueue_script( generate_block_asset_handle( Clesk_Termine_Block::NAME, 'viewScript' ) );
+		wp_enqueue_style( generate_block_asset_handle( Terminblock_Block::NAME, 'style' ) );
+		wp_enqueue_script( generate_block_asset_handle( Terminblock_Block::NAME, 'viewScript' ) );
 	}
 
 	/**
@@ -285,7 +285,7 @@ final class Clesk_Termine_Single {
 			return false;
 		}
 		$post = get_post( $post );
-		return $post && Clesk_Termine_Events::POST_TYPE === $post->post_type && (int) $post->ID === (int) get_queried_object_id();
+		return $post && Terminblock_Events::POST_TYPE === $post->post_type && (int) $post->ID === (int) get_queried_object_id();
 	}
 
 	/**
@@ -323,7 +323,7 @@ final class Clesk_Termine_Single {
 		 * Seitentitel, Beschreibung und Vorschau-Daten (Open Graph) der Terminseiten ausgeben?
 		 * Standard: ja, solange kein bekanntes SEO-Plugin aktiv ist.
 		 */
-		return (bool) apply_filters( 'clesk_termine_output_meta', ! $seo_plugin );
+		return (bool) apply_filters( 'terminblock_output_meta', ! $seo_plugin );
 	}
 
 	/**
@@ -334,8 +334,8 @@ final class Clesk_Termine_Single {
 	private static function current_event() {
 		if ( false === self::$event ) {
 			$post        = get_queried_object();
-			self::$event = ( $post instanceof WP_Post && Clesk_Termine_Events::POST_TYPE === $post->post_type )
-				? Clesk_Termine_Events::prepare( $post, true )
+			self::$event = ( $post instanceof WP_Post && Terminblock_Events::POST_TYPE === $post->post_type )
+				? Terminblock_Events::prepare( $post, true )
 				: null;
 		}
 		return self::$event;
@@ -348,17 +348,17 @@ final class Clesk_Termine_Single {
 	 * @return string
 	 */
 	private static function seo_title( array $e ) {
-		$title = '' !== $e['title'] ? $e['title'] : __( 'Termin', 'clesk-termine' );
+		$title = '' !== $e['title'] ? $e['title'] : __( 'Termin', 'terminblock' );
 		if ( ! $e['has_date'] ) {
 			/* translators: 1: Programm, 2: Stadt. */
-			return '' !== $e['city'] ? sprintf( __( '%1$s in %2$s', 'clesk-termine' ), $title, $e['city'] ) : $title;
+			return '' !== $e['city'] ? sprintf( __( '%1$s in %2$s', 'terminblock' ), $title, $e['city'] ) : $title;
 		}
 		$date = wp_date( 'd.m.Y', $e['timestamp'] );
 		return '' !== $e['city']
 			/* translators: 1: Programm, 2: Stadt, 3: Datum. */
-			? sprintf( __( '%1$s in %2$s am %3$s', 'clesk-termine' ), $title, $e['city'], $date )
+			? sprintf( __( '%1$s in %2$s am %3$s', 'terminblock' ), $title, $e['city'], $date )
 			/* translators: 1: Programm, 2: Datum. */
-			: sprintf( __( '%1$s am %2$s', 'clesk-termine' ), $title, $date );
+			: sprintf( __( '%1$s am %2$s', 'terminblock' ), $title, $date );
 	}
 
 	/**
@@ -384,22 +384,22 @@ final class Clesk_Termine_Single {
 	 * @return string
 	 */
 	private static function description( array $e, $post, $length ) {
-		$plain = array( 'Clesk_Termine_Render', 'plain' );
-		$title = '' !== $e['title'] ? call_user_func( $plain, $e['title'] ) : __( 'Termin', 'clesk-termine' );
+		$plain = array( 'Terminblock_Render', 'plain' );
+		$title = '' !== $e['title'] ? call_user_func( $plain, $e['title'] ) : __( 'Termin', 'terminblock' );
 		$text  = $title;
 		if ( $e['has_date'] ) {
 			/* translators: 1: Programm, 2: ausgeschriebenes Datum mit Uhrzeit. */
-			$text = sprintf( __( '%1$s am %2$s', 'clesk-termine' ), $title, Clesk_Termine_Render::long_date( $e ) );
+			$text = sprintf( __( '%1$s am %2$s', 'terminblock' ), $title, Terminblock_Render::long_date( $e ) );
 		}
 		$where = implode( ', ', array_filter( array( call_user_func( $plain, $e['city'] ), call_user_func( $plain, $e['venue'] ) ), 'strlen' ) );
 		if ( '' !== $where ) {
 			/* translators: 1: bisheriger Text, 2: Stadt und Location. */
-			$text = sprintf( __( '%1$s in %2$s', 'clesk-termine' ), $text, $where );
+			$text = sprintf( __( '%1$s in %2$s', 'terminblock' ), $text, $where );
 		}
 		$text = self::sentence( $text );
 
 		$note  = trim( call_user_func( $plain, $e['note'] ) );
-		$label = in_array( $e['status'], array( 'soldout', 'cancelled', 'moved', 'extra' ), true ) ? Clesk_Termine_Events::status_label( $e['status'] ) : '';
+		$label = in_array( $e['status'], array( 'soldout', 'cancelled', 'moved', 'extra' ), true ) ? Terminblock_Events::status_label( $e['status'] ) : '';
 		// Steht der Status schon im Hinweis („Verlegt vom …“), nicht doppelt nennen.
 		if ( '' !== $label && ( '' === $note || false === stripos( $note, $label ) ) ) {
 			$text .= ' ' . self::sentence( $label );
@@ -430,16 +430,16 @@ final class Clesk_Termine_Single {
 	 * @return string
 	 */
 	private static function price_phrase( array $e ) {
-		if ( $e['is_past'] || in_array( $e['status'], Clesk_Termine_Events::NO_TICKET_STATUSES, true ) ) {
+		if ( $e['is_past'] || in_array( $e['status'], Terminblock_Events::NO_TICKET_STATUSES, true ) ) {
 			return '';
 		}
 		$price  = isset( $e['price'] ) ? (string) $e['price'] : '';
-		$amount = Clesk_Termine_Render::amount( $price );
+		$amount = Terminblock_Render::amount( $price );
 		if ( 'free' === $e['status'] || ( '' !== $amount && 0.0 === (float) $price ) ) {
-			return __( 'Eintritt frei', 'clesk-termine' );
+			return __( 'Eintritt frei', 'terminblock' );
 		}
 		/* translators: %s: Betrag, z. B. 18 oder 18,50. */
-		return '' !== $amount ? sprintf( __( 'Tickets ab %s €', 'clesk-termine' ), $amount ) : '';
+		return '' !== $amount ? sprintf( __( 'Tickets ab %s €', 'terminblock' ), $amount ) : '';
 	}
 
 	/**
@@ -572,7 +572,7 @@ final class Clesk_Termine_Single {
 		if ( '' !== (string) $post->post_password ) {
 			return true;
 		}
-		$e = Clesk_Termine_Events::prepare( $post, true );
+		$e = Terminblock_Events::prepare( $post, true );
 		return ! $e || ! $e['has_date'] || $e['is_past'] || 'private' === $e['status'];
 	}
 
@@ -600,17 +600,17 @@ final class Clesk_Termine_Single {
 	 * @return WP_Post|null
 	 */
 	private static function tsf_event( $args ) {
-		if ( ! Clesk_Termine_Events::has_single_pages() ) {
+		if ( ! Terminblock_Events::has_single_pages() ) {
 			return null;
 		}
 		if ( null === $args ) {
-			$post = is_singular( Clesk_Termine_Events::POST_TYPE ) ? get_queried_object() : null;
+			$post = is_singular( Terminblock_Events::POST_TYPE ) ? get_queried_object() : null;
 		} elseif ( is_array( $args ) && ! empty( $args['id'] ) && empty( $args['tax'] ) && empty( $args['taxonomy'] ) && empty( $args['pta'] ) && empty( $args['uid'] ) ) {
 			$post = get_post( (int) $args['id'] );
 		} else {
 			$post = null;
 		}
-		return ( $post instanceof WP_Post && Clesk_Termine_Events::POST_TYPE === $post->post_type ) ? $post : null;
+		return ( $post instanceof WP_Post && Terminblock_Events::POST_TYPE === $post->post_type ) ? $post : null;
 	}
 
 	/**
@@ -627,7 +627,7 @@ final class Clesk_Termine_Single {
 		if ( ! $post || '' !== (string) $post->post_password ) {
 			return $title;
 		}
-		return self::seo_title( Clesk_Termine_Events::prepare( $post, true ) );
+		return self::seo_title( Terminblock_Events::prepare( $post, true ) );
 	}
 
 	/**
@@ -643,7 +643,7 @@ final class Clesk_Termine_Single {
 		if ( ! $post || '' !== (string) $post->post_password ) {
 			return $excerpt;
 		}
-		return self::description( Clesk_Termine_Events::prepare( $post, true ), $post, 400 );
+		return self::description( Terminblock_Events::prepare( $post, true ), $post, 400 );
 	}
 
 	/**
@@ -707,25 +707,25 @@ final class Clesk_Termine_Single {
 	 * @return array
 	 */
 	public static function sitemap_args( $args, $post_type ) {
-		if ( Clesk_Termine_Events::POST_TYPE !== $post_type ) {
+		if ( Terminblock_Events::POST_TYPE !== $post_type ) {
 			return $args;
 		}
 		$meta_query   = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array();
 		$meta_query[] = array(
-			'key'     => Clesk_Termine_Events::FIELDS['date'],
-			'value'   => Clesk_Termine_Events::today(),
+			'key'     => Terminblock_Events::FIELDS['date'],
+			'value'   => Terminblock_Events::today(),
 			'compare' => '>=',
 			'type'    => 'DATE',
 		);
 		$meta_query[] = array(
 			'relation' => 'OR',
 			array(
-				'key'     => Clesk_Termine_Events::FIELDS['status'],
+				'key'     => Terminblock_Events::FIELDS['status'],
 				'value'   => 'private',
 				'compare' => '!=',
 			),
 			array(
-				'key'     => Clesk_Termine_Events::FIELDS['status'],
+				'key'     => Terminblock_Events::FIELDS['status'],
 				'compare' => 'NOT EXISTS',
 			),
 		);
@@ -745,7 +745,7 @@ final class Clesk_Termine_Single {
 		if ( ! isset( $args['has_published_posts'] ) || ! is_array( $args['has_published_posts'] ) ) {
 			return $args;
 		}
-		$types = array_values( array_diff( $args['has_published_posts'], array( Clesk_Termine_Events::POST_TYPE ) ) );
+		$types = array_values( array_diff( $args['has_published_posts'], array( Terminblock_Events::POST_TYPE ) ) );
 		if ( $types ) {
 			$args['has_published_posts'] = $types;
 		} else {
@@ -763,7 +763,7 @@ final class Clesk_Termine_Single {
 	 * @return array
 	 */
 	public static function oembed_data( $data, $post ) {
-		if ( is_array( $data ) && $post instanceof WP_Post && Clesk_Termine_Events::POST_TYPE === $post->post_type ) {
+		if ( is_array( $data ) && $post instanceof WP_Post && Terminblock_Events::POST_TYPE === $post->post_type ) {
 			$data['author_name'] = get_bloginfo( 'name' );
 			$data['author_url']  = home_url( '/' );
 		}
@@ -779,10 +779,10 @@ final class Clesk_Termine_Single {
 	 */
 	public static function excerpt( $excerpt, $post = null ) {
 		$post = get_post( $post );
-		if ( '' !== trim( (string) $excerpt ) || ! $post || Clesk_Termine_Events::POST_TYPE !== $post->post_type || post_password_required( $post ) ) {
+		if ( '' !== trim( (string) $excerpt ) || ! $post || Terminblock_Events::POST_TYPE !== $post->post_type || post_password_required( $post ) ) {
 			return $excerpt;
 		}
-		return self::description( Clesk_Termine_Events::prepare( $post, true ), $post, 300 );
+		return self::description( Terminblock_Events::prepare( $post, true ), $post, 300 );
 	}
 
 	/**
@@ -797,7 +797,7 @@ final class Clesk_Termine_Single {
 			return $content;
 		}
 		$post = get_post();
-		if ( ! $post || Clesk_Termine_Events::POST_TYPE !== $post->post_type || (int) $post->ID !== (int) get_queried_object_id() || post_password_required( $post ) ) {
+		if ( ! $post || Terminblock_Events::POST_TYPE !== $post->post_type || (int) $post->ID !== (int) get_queried_object_id() || post_password_required( $post ) ) {
 			return $content;
 		}
 
@@ -815,7 +815,7 @@ final class Clesk_Termine_Single {
 	 * @return string
 	 */
 	private static function render( $post, $content ) {
-		$e = Clesk_Termine_Events::prepare( $post, true );
+		$e = Terminblock_Events::prepare( $post, true );
 
 		$classes = array( 'ctt', 'ctt-single' );
 		if ( '' !== $e['status'] ) {
@@ -830,7 +830,7 @@ final class Clesk_Termine_Single {
 
 		// Strukturierte Daten zuerst vormerken: Der Termin dieser Seite steht dann vor den weiteren Terminen.
 		$schema = ( '' !== $e['url'] && $e['has_date'] )
-			? Clesk_Termine_Render::schema_html( array( $e ), self::description( $e, $post, 400 ) )
+			? Terminblock_Render::schema_html( array( $e ), self::description( $e, $post, 400 ) )
 			: '';
 
 		$html  = '<div class="ctt-wrap ctt-wrap--single"><div class="' . esc_attr( implode( ' ', $classes ) ) . '">';
@@ -842,10 +842,10 @@ final class Clesk_Termine_Single {
 		}
 		$html .= self::more_html( $e );
 
-		$overview = Clesk_Termine_Events::overview_url();
+		$overview = Terminblock_Events::overview_url();
 		if ( '' !== $overview ) {
-			$html .= '<p class="ctt-single__back"><a class="ctt-btn" href="' . esc_url( $overview ) . '">' . Clesk_Termine_Render::icon( 'back' )
-				. '<span>' . esc_html__( 'Alle Termine', 'clesk-termine' ) . '</span></a></p>';
+			$html .= '<p class="ctt-single__back"><a class="ctt-btn" href="' . esc_url( $overview ) . '">' . Terminblock_Render::icon( 'back' )
+				. '<span>' . esc_html__( 'Alle Termine', 'terminblock' ) . '</span></a></p>';
 		}
 
 		return $html . '</div>' . $schema . '</div>';
@@ -876,8 +876,8 @@ final class Clesk_Termine_Single {
 		}
 
 		$html .= $e['has_date']
-			? '<p class="ctt-single__when"><time datetime="' . esc_attr( Clesk_Termine_Render::iso( $e ) ) . '">' . esc_html( Clesk_Termine_Render::long_date( $e ) ) . '</time></p>'
-			: '<p class="ctt-single__when">' . esc_html__( 'Das Datum wird noch bekannt gegeben.', 'clesk-termine' ) . '</p>';
+			? '<p class="ctt-single__when"><time datetime="' . esc_attr( Terminblock_Render::iso( $e ) ) . '">' . esc_html( Terminblock_Render::long_date( $e ) ) . '</time></p>'
+			: '<p class="ctt-single__when">' . esc_html__( 'Das Datum wird noch bekannt gegeben.', 'terminblock' ) . '</p>';
 
 		$address = implode( ', ', array_filter( array( $e['street'], trim( $e['zip'] . ' ' . $e['city'] ) ), 'strlen' ) );
 		if ( '' !== $e['venue'] || '' !== $address ) {
@@ -887,24 +887,24 @@ final class Clesk_Termine_Single {
 				. '</p>';
 		}
 
-		$badge = Clesk_Termine_Render::badge_html( $e );
+		$badge = Terminblock_Render::badge_html( $e );
 		if ( '' !== $badge || '' !== $e['note'] ) {
 			$html .= '<p class="ctt-single__status">' . $badge
 				. ( '' !== $e['note'] ? '<span class="ctt-single__note">' . esc_html( $e['note'] ) . '</span>' : '' ) . '</p>';
 		}
 		if ( $e['is_past'] ) {
-			$html .= '<p class="ctt-single__hint">' . esc_html__( 'Dieser Termin hat bereits stattgefunden.', 'clesk-termine' ) . '</p>';
+			$html .= '<p class="ctt-single__hint">' . esc_html__( 'Dieser Termin hat bereits stattgefunden.', 'terminblock' ) . '</p>';
 		}
 
 		$actions = '';
 		if ( $e['has_date'] ) {
-			$actions .= Clesk_Termine_Render::price_html( $e );
-			$actions .= Clesk_Termine_Render::ticket_html( $e, __( 'Tickets', 'clesk-termine' ), 'ctt-ticket ctt-ticket--large' );
+			$actions .= Terminblock_Render::price_html( $e );
+			$actions .= Terminblock_Render::ticket_html( $e, __( 'Tickets', 'terminblock' ), 'ctt-ticket ctt-ticket--large' );
 		}
-		$actions .= Clesk_Termine_Render::map_link_html( $e, 'ctt-btn', true );
-		$actions .= Clesk_Termine_Render::info_link_html( $e, 'ctt-btn', true );
+		$actions .= Terminblock_Render::map_link_html( $e, 'ctt-btn', true );
+		$actions .= Terminblock_Render::info_link_html( $e, 'ctt-btn', true );
 		if ( $e['has_date'] ) {
-			$actions .= Clesk_Termine_Render::share_link_html( $e, 'ctt-btn', true, '#teilen' );
+			$actions .= Terminblock_Render::share_link_html( $e, 'ctt-btn', true, '#teilen' );
 		}
 		if ( '' !== $actions ) {
 			$html .= '<div class="ctt-single__actions">' . $actions . '</div>';
@@ -957,21 +957,21 @@ final class Clesk_Termine_Single {
 	 * @return string
 	 */
 	private static function share_html( array $e ) {
-		$share    = Clesk_Termine_Render::share_data( $e );
+		$share    = Terminblock_Render::share_data( $e );
 		$url      = $e['url'];
-		$new_tab  = '<span class="ctt-sr"> ' . esc_html__( '(öffnet neues Fenster)', 'clesk-termine' ) . '</span>';
+		$new_tab  = '<span class="ctt-sr"> ' . esc_html__( '(öffnet neues Fenster)', 'terminblock' ) . '</span>';
 		$whatsapp = 'https://wa.me/?text=' . rawurlencode( $share['text'] . ' ' . $url );
 		$facebook = 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( $url );
 		$mail     = 'mailto:?subject=' . rawurlencode( $share['title'] ) . '&body=' . rawurlencode( $share['text'] . "\n\n" . $url );
 
 		return '<section class="ctt-share" id="teilen" aria-labelledby="ctt-share-title">'
-			. '<h2 class="ctt-share__title" id="ctt-share-title">' . esc_html__( 'Termin teilen', 'clesk-termine' ) . '</h2>'
+			. '<h2 class="ctt-share__title" id="ctt-share-title">' . esc_html__( 'Termin teilen', 'terminblock' ) . '</h2>'
 			. '<div class="ctt-share__links">'
 			. '<a class="ctt-btn" href="' . esc_url( $whatsapp ) . '" target="_blank" rel="noopener">WhatsApp' . $new_tab . '</a>'
 			. '<a class="ctt-btn" href="' . esc_url( $facebook ) . '" target="_blank" rel="noopener">Facebook' . $new_tab . '</a>'
-			. '<a class="ctt-btn" href="' . esc_url( $mail ) . '">' . Clesk_Termine_Render::icon( 'mail' ) . '<span>' . esc_html__( 'E-Mail', 'clesk-termine' ) . '</span></a>'
-			. '<button type="button" class="ctt-btn ctt-share__copy" data-ctt-copy="' . esc_url( $url ) . '" data-ctt-copied="' . esc_attr__( 'Link kopiert', 'clesk-termine' ) . '" hidden>'
-			. Clesk_Termine_Render::icon( 'copy' ) . '<span>' . esc_html__( 'Link kopieren', 'clesk-termine' ) . '</span></button>'
+			. '<a class="ctt-btn" href="' . esc_url( $mail ) . '">' . Terminblock_Render::icon( 'mail' ) . '<span>' . esc_html__( 'E-Mail', 'terminblock' ) . '</span></a>'
+			. '<button type="button" class="ctt-btn ctt-share__copy" data-ctt-copy="' . esc_url( $url ) . '" data-ctt-copied="' . esc_attr__( 'Link kopiert', 'terminblock' ) . '" hidden>'
+			. Terminblock_Render::icon( 'copy' ) . '<span>' . esc_html__( 'Link kopieren', 'terminblock' ) . '</span></button>'
 			. '</div>'
 			. '<p class="ctt-share__status ctt-sr" role="status"></p>'
 			. '</section>';
@@ -999,7 +999,7 @@ final class Clesk_Termine_Single {
 			'exclude'      => $e['id'],
 			'limit'        => 6,
 		);
-		$more = Clesk_Termine_Events::query(
+		$more = Terminblock_Events::query(
 			array(
 				'range'   => 'upcoming',
 				'program' => $e['title'],
@@ -1012,8 +1012,8 @@ final class Clesk_Termine_Single {
 		}
 
 		/* translators: %s: Programm. */
-		$heading = sprintf( __( 'Weitere Termine: %s', 'clesk-termine' ), $e['title'] );
+		$heading = sprintf( __( 'Weitere Termine: %s', 'terminblock' ), $e['title'] );
 		return '<section class="ctt-single__more"><h2 class="ctt-single__more-title">' . esc_html( $heading ) . '</h2>'
-			. Clesk_Termine_Render::render( $atts, false ) . '</section>';
+			. Terminblock_Render::render( $atts, false ) . '</section>';
 	}
 }

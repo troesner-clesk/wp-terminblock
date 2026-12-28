@@ -2,13 +2,13 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "clesk/termine",
-	"version": "1.5.0",
+	"version": "2.0.0",
 	"title": "Termine",
 	"category": "widgets",
 	"icon": "tickets-alt",
 	"description": "Zeigt die Veranstaltungen aus dem Menü „Termine“ mit Ticket-Links, Links zu den Terminseiten, Suche und Filtern für Stadt, Location und Monat.",
 	"keywords": [ "termine", "tickets", "veranstaltungen", "tour", "events", "auftritte" ],
-	"textdomain": "clesk-termine",
+	"textdomain": "terminblock",
 	"attributes": {
 		"design": {
 			"type": "string",

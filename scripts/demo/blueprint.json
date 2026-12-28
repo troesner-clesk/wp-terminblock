@@ -4,7 +4,7 @@
 	"steps": [
 		{ "step": "setSiteLanguage", "language": "de_DE" },
 		{ "step": "installTheme", "themeData": { "resource": "wordpress.org/themes", "slug": "generatepress" }, "options": { "activate": true } },
-		{ "step": "activatePlugin", "pluginPath": "clesk-termine/clesk-termine.php" },
+		{ "step": "activatePlugin", "pluginPath": "terminblock/terminblock.php" },
 		{ "step": "runPHP", "code": "<?php require '/demo/seed.php';" }
 	]
 }

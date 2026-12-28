@@ -2,7 +2,7 @@
 /**
  * Block „Termine“ und Shortcode [termine].
  *
- * @package Clesk_Termine
+ * @package Terminblock
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,8 +10,11 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Registriert Block und Shortcode.
  */
-final class Clesk_Termine_Block {
+final class Terminblock_Block {
 
+	/**
+	 * Steht so im Inhalt vorhandener Seiten, deshalb nicht umbenennen.
+	 */
 	const NAME = 'clesk/termine';
 
 	/**
@@ -37,8 +40,10 @@ final class Clesk_Termine_Block {
 				'align'  => array( 'wide', 'full' ),
 			);
 		}
-		register_block_type( CLESK_TERMINE_DIR . 'blocks/termine', $args );
+		register_block_type( TERMINBLOCK_DIR . 'blocks/termine', $args );
 
+		add_shortcode( 'terminblock', array( __CLASS__, 'shortcode' ) );
+		// Aus der Zeit als „Termine & Tickets“, steht noch in vorhandenen Seiten.
 		add_shortcode( 'clesk_termine', array( __CLASS__, 'shortcode' ) );
 		if ( ! shortcode_exists( 'termine' ) ) {
 			add_shortcode( 'termine', array( __CLASS__, 'shortcode' ) );
@@ -52,7 +57,7 @@ final class Clesk_Termine_Block {
 	 * @return string
 	 */
 	public static function render_block( $attributes ) {
-		return Clesk_Termine_Render::render( (array) $attributes, true );
+		return Terminblock_Render::render( (array) $attributes, true );
 	}
 
 	/**
@@ -60,15 +65,15 @@ final class Clesk_Termine_Block {
 	 */
 	public static function editor_data() {
 		$data = array(
-			'programs'  => Clesk_Termine_Events::distinct_titles( true ),
-			'singlePages' => Clesk_Termine_Events::has_single_pages(),
-			'searchMin'   => Clesk_Termine_Render::SEARCH_MIN,
-			'manageUrl' => admin_url( 'edit.php?post_type=' . Clesk_Termine_Events::POST_TYPE ),
-			'newUrl'    => admin_url( 'post-new.php?post_type=' . Clesk_Termine_Events::POST_TYPE ),
+			'programs'  => Terminblock_Events::distinct_titles( true ),
+			'singlePages' => Terminblock_Events::has_single_pages(),
+			'searchMin'   => Terminblock_Render::SEARCH_MIN,
+			'manageUrl' => admin_url( 'edit.php?post_type=' . Terminblock_Events::POST_TYPE ),
+			'newUrl'    => admin_url( 'post-new.php?post_type=' . Terminblock_Events::POST_TYPE ),
 		);
 		wp_add_inline_script(
 			generate_block_asset_handle( self::NAME, 'editorScript' ),
-			'window.cleskTermine = ' . wp_json_encode( $data ) . ';',
+			'window.terminblock = ' . wp_json_encode( $data ) . ';',
 			'before'
 		);
 	}
@@ -133,7 +138,7 @@ final class Clesk_Termine_Block {
 		wp_enqueue_style( generate_block_asset_handle( self::NAME, 'style' ) );
 		wp_enqueue_script( generate_block_asset_handle( self::NAME, 'viewScript' ) );
 
-		return Clesk_Termine_Render::render( $block_atts, false );
+		return Terminblock_Render::render( $block_atts, false );
 	}
 
 	/**

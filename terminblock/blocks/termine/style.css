@@ -1371,7 +1371,7 @@
 	/*
 	 * Kompakte Karte, mit und ohne Bilder: Kalenderblatt links, Text daneben, Symbole und Ticket-Button
 	 * in einer Zeile darunter. Das Bild entfällt, damit auf dem Handy mehrere Termine auf einen Blick passen.
-	 * Status und Preis stehen dafür im Text (Clesk_Termine_Render::main_html()).
+	 * Status und Preis stehen dafür im Text (Terminblock_Render::main_html()).
 	 */
 	.ctt--karten .ctt-event,
 	.ctt--karten .ctt-groups--media .ctt-event {

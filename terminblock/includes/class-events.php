@@ -2,7 +2,7 @@
 /**
  * Datenmodell: Beitragstyp „Termin“, Metafelder, Bereinigung und Abfragen.
  *
- * @package Clesk_Termine
+ * @package Terminblock
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,8 +10,11 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Beitragstyp und Datenzugriff.
  */
-final class Clesk_Termine_Events {
+final class Terminblock_Events {
 
+	/**
+	 * Steht so in der Datenbank bestehender Websites, deshalb nicht umbenennen.
+	 */
 	const POST_TYPE = 'clesk_termin';
 
 	/**
@@ -27,12 +30,12 @@ final class Clesk_Termine_Events {
 	/**
 	 * Option: Stand, für den die Permalink-Regeln zuletzt neu geschrieben wurden.
 	 */
-	const OPTION_REWRITE = 'clesk_termine_rewrite';
+	const OPTION_REWRITE = 'terminblock_rewrite';
 
 	/**
 	 * Zwischenspeicher: Seite mit der Terminübersicht.
 	 */
-	const TRANSIENT_OVERVIEW = 'clesk_termine_overview';
+	const TRANSIENT_OVERVIEW = 'terminblock_overview';
 
 	/**
 	 * Feldname => Metaschlüssel.
@@ -78,12 +81,12 @@ final class Clesk_Termine_Events {
 	}
 
 	/**
-	 * Hat jeder Termin eine eigene Seite? Abschaltbar über den Filter clesk_termine_single_pages.
+	 * Hat jeder Termin eine eigene Seite? Abschaltbar über den Filter terminblock_single_pages.
 	 *
 	 * @return bool
 	 */
 	public static function has_single_pages() {
-		return (bool) apply_filters( 'clesk_termine_single_pages', true );
+		return (bool) apply_filters( 'terminblock_single_pages', true );
 	}
 
 	/**
@@ -92,7 +95,7 @@ final class Clesk_Termine_Events {
 	 * @return string
 	 */
 	public static function rewrite_slug() {
-		$slug = sanitize_title( (string) apply_filters( 'clesk_termine_slug', 'termine' ) );
+		$slug = sanitize_title( (string) apply_filters( 'terminblock_slug', 'termine' ) );
 		// Prozentkodierte (nicht lateinische) Werte ergäben unbrauchbare Permalink-Regeln.
 		return ( '' !== $slug && false === strpos( $slug, '%' ) ) ? $slug : 'termine';
 	}
@@ -102,11 +105,18 @@ final class Clesk_Termine_Events {
 	 * Läuft auch nach einem Update per ZIP, bei dem kein Aktivierungs-Hook feuert.
 	 */
 	public static function maybe_flush_rewrite() {
-		$state = CLESK_TERMINE_VERSION . '|' . ( self::has_single_pages() ? self::rewrite_slug() : '-' );
+		$state = TERMINBLOCK_VERSION . '|' . ( self::has_single_pages() ? self::rewrite_slug() : '-' );
 		if ( get_option( self::OPTION_REWRITE ) !== $state ) {
 			flush_rewrite_rules( false );
 			update_option( self::OPTION_REWRITE, $state, true );
 		}
+	}
+
+	/**
+	 * Beim Aktivieren die frühere Fassung „Termine & Tickets“ (bis 1.5.0) abschalten, sonst erscheint alles doppelt.
+	 */
+	public static function activate() {
+		deactivate_plugins( 'clesk-termine/clesk-termine.php' );
 	}
 
 	/**
@@ -117,7 +127,7 @@ final class Clesk_Termine_Events {
 		flush_rewrite_rules( false );
 		delete_option( self::OPTION_REWRITE );
 		delete_transient( self::TRANSIENT_OVERVIEW );
-		wp_clear_scheduled_hook( Clesk_Termine_Single::DAILY_HOOK );
+		wp_clear_scheduled_hook( Terminblock_Single::DAILY_HOOK );
 	}
 
 	/**
@@ -130,27 +140,27 @@ final class Clesk_Termine_Events {
 			self::POST_TYPE,
 			array(
 				'labels'              => array(
-					'name'                  => __( 'Termine', 'clesk-termine' ),
-					'singular_name'         => __( 'Termin', 'clesk-termine' ),
-					'menu_name'             => __( 'Termine', 'clesk-termine' ),
-					'name_admin_bar'        => __( 'Termin', 'clesk-termine' ),
-					'add_new'               => __( 'Neuer Termin', 'clesk-termine' ),
-					'add_new_item'          => __( 'Neuen Termin anlegen', 'clesk-termine' ),
-					'edit_item'             => __( 'Termin bearbeiten', 'clesk-termine' ),
-					'new_item'              => __( 'Neuer Termin', 'clesk-termine' ),
-					'all_items'             => __( 'Alle Termine', 'clesk-termine' ),
-					'search_items'          => __( 'Termine durchsuchen', 'clesk-termine' ),
-					'not_found'             => __( 'Keine Termine gefunden.', 'clesk-termine' ),
-					'not_found_in_trash'    => __( 'Keine Termine im Papierkorb.', 'clesk-termine' ),
-					'featured_image'        => __( 'Bild (optional)', 'clesk-termine' ),
-					'set_featured_image'    => __( 'Bild festlegen', 'clesk-termine' ),
-					'remove_featured_image' => __( 'Bild entfernen', 'clesk-termine' ),
-					'use_featured_image'    => __( 'Als Bild verwenden', 'clesk-termine' ),
-					'item_published'        => __( 'Termin veröffentlicht.', 'clesk-termine' ),
-					'item_updated'          => __( 'Termin aktualisiert.', 'clesk-termine' ),
-					'view_item'             => __( 'Termin ansehen', 'clesk-termine' ),
+					'name'                  => __( 'Termine', 'terminblock' ),
+					'singular_name'         => __( 'Termin', 'terminblock' ),
+					'menu_name'             => __( 'Termine', 'terminblock' ),
+					'name_admin_bar'        => __( 'Termin', 'terminblock' ),
+					'add_new'               => __( 'Neuer Termin', 'terminblock' ),
+					'add_new_item'          => __( 'Neuen Termin anlegen', 'terminblock' ),
+					'edit_item'             => __( 'Termin bearbeiten', 'terminblock' ),
+					'new_item'              => __( 'Neuer Termin', 'terminblock' ),
+					'all_items'             => __( 'Alle Termine', 'terminblock' ),
+					'search_items'          => __( 'Termine durchsuchen', 'terminblock' ),
+					'not_found'             => __( 'Keine Termine gefunden.', 'terminblock' ),
+					'not_found_in_trash'    => __( 'Keine Termine im Papierkorb.', 'terminblock' ),
+					'featured_image'        => __( 'Bild (optional)', 'terminblock' ),
+					'set_featured_image'    => __( 'Bild festlegen', 'terminblock' ),
+					'remove_featured_image' => __( 'Bild entfernen', 'terminblock' ),
+					'use_featured_image'    => __( 'Als Bild verwenden', 'terminblock' ),
+					'item_published'        => __( 'Termin veröffentlicht.', 'terminblock' ),
+					'item_updated'          => __( 'Termin aktualisiert.', 'terminblock' ),
+					'view_item'             => __( 'Termin ansehen', 'terminblock' ),
 				),
-				'description'         => __( 'Veranstaltungen für den Block „Termine“.', 'clesk-termine' ),
+				'description'         => __( 'Veranstaltungen für den Block „Termine“.', 'terminblock' ),
 				// Mit eigener Seite je Termin öffentlich, sonst reine Datenquelle für den Block.
 				'public'              => $single,
 				'publicly_queryable'  => $single,
@@ -227,14 +237,14 @@ final class Clesk_Termine_Events {
 	 */
 	public static function statuses() {
 		return array(
-			''          => __( 'Normal', 'clesk-termine' ),
-			'few'       => __( 'Wenige Tickets', 'clesk-termine' ),
-			'soldout'   => __( 'Ausverkauft', 'clesk-termine' ),
-			'extra'     => __( 'Zusatztermin', 'clesk-termine' ),
-			'moved'     => __( 'Verlegt', 'clesk-termine' ),
-			'cancelled' => __( 'Abgesagt', 'clesk-termine' ),
-			'free'      => __( 'Eintritt frei', 'clesk-termine' ),
-			'private'   => __( 'Geschlossene Veranstaltung', 'clesk-termine' ),
+			''          => __( 'Normal', 'terminblock' ),
+			'few'       => __( 'Wenige Tickets', 'terminblock' ),
+			'soldout'   => __( 'Ausverkauft', 'terminblock' ),
+			'extra'     => __( 'Zusatztermin', 'terminblock' ),
+			'moved'     => __( 'Verlegt', 'terminblock' ),
+			'cancelled' => __( 'Abgesagt', 'terminblock' ),
+			'free'      => __( 'Eintritt frei', 'terminblock' ),
+			'private'   => __( 'Geschlossene Veranstaltung', 'terminblock' ),
 		);
 	}
 
@@ -891,7 +901,7 @@ final class Clesk_Termine_Events {
 	 * @return string Leer, wenn keine Übersicht gefunden wurde.
 	 */
 	public static function overview_url() {
-		$filtered = apply_filters( 'clesk_termine_overview_url', null );
+		$filtered = apply_filters( 'terminblock_overview_url', null );
 		if ( null !== $filtered ) {
 			return (string) $filtered;
 		}
@@ -931,7 +941,7 @@ final class Clesk_Termine_Events {
 		$rows = $wpdb->get_results(
 			"SELECT ID, post_content FROM {$wpdb->posts}
 			WHERE post_status = 'publish' AND post_type IN ('page','post')
-			AND ( post_content LIKE '%<!-- wp:clesk/termine%' OR post_content LIKE '%[termine%' OR post_content LIKE '%[clesk\\_termine%' )
+			AND ( post_content LIKE '%<!-- wp:clesk/termine%' OR post_content LIKE '%[termine%' OR post_content LIKE '%[terminblock%' OR post_content LIKE '%[clesk\\_termine%' )
 			ORDER BY post_type = 'page' DESC, menu_order ASC, ID ASC LIMIT 20"
 		);
 

@@ -2,7 +2,7 @@
 /**
  * HTML-Ausgabe der Terminliste für Block und Shortcode.
  *
- * @package Clesk_Termine
+ * @package Terminblock
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Rendert die Terminliste in drei Designs.
  */
-final class Clesk_Termine_Render {
+final class Terminblock_Render {
 
 	const DESIGNS = array( 'karten', 'liste', 'ticket' );
 	const RANGES  = array( 'upcoming', 'past', 'all' );
@@ -55,8 +55,8 @@ final class Clesk_Termine_Render {
 			'program'      => '',
 			'limit'        => 0,
 			'exclude'      => 0,
-			'ticketLabel'  => __( 'Tickets', 'clesk-termine' ),
-			'emptyText'    => __( 'Aktuell sind keine Termine geplant.', 'clesk-termine' ),
+			'ticketLabel'  => __( 'Tickets', 'terminblock' ),
+			'emptyText'    => __( 'Aktuell sind keine Termine geplant.', 'terminblock' ),
 		);
 	}
 
@@ -96,7 +96,7 @@ final class Clesk_Termine_Render {
 	 */
 	public static function render( array $atts, $is_block = false ) {
 		$a      = self::normalize( $atts );
-		$events = Clesk_Termine_Events::query(
+		$events = Terminblock_Events::query(
 			array(
 				'range'   => $a['range'],
 				'program' => $a['program'],
@@ -126,9 +126,9 @@ final class Clesk_Termine_Render {
 			'id'            => $uid,
 			'class'         => 'ctt ctt--' . $a['design'] . ( $a['groupByMonth'] ? '' : ' ctt--full-dates' ),
 			'data-ctt'      => '1',
-			'data-ctt-one'  => __( '1 Termin', 'clesk-termine' ),
+			'data-ctt-one'  => __( '1 Termin', 'terminblock' ),
 			/* translators: %d: Anzahl der Termine. */
-			'data-ctt-many' => __( '%d Termine', 'clesk-termine' ),
+			'data-ctt-many' => __( '%d Termine', 'terminblock' ),
 		);
 		$inner_html = '';
 		foreach ( $inner as $name => $value ) {
@@ -147,10 +147,10 @@ final class Clesk_Termine_Render {
 			if ( '' !== $a['emptyText'] ) {
 				$html .= '<p class="ctt-empty">' . esc_html( $a['emptyText'] ) . '</p>';
 			} elseif ( $editor ) {
-				$html .= '<p class="ctt-editor-hint">' . esc_html__( 'Keine Termine für diese Auswahl. Auf der Website bleibt der Block leer.', 'clesk-termine' ) . '</p>';
+				$html .= '<p class="ctt-editor-hint">' . esc_html__( 'Keine Termine für diese Auswahl. Auf der Website bleibt der Block leer.', 'terminblock' ) . '</p>';
 			}
 			if ( $editor ) {
-				$html .= '<p class="ctt-editor-hint">' . esc_html__( 'Termine werden im Menü „Termine“ angelegt. Hier erscheinen nur veröffentlichte Termine.', 'clesk-termine' ) . '</p>';
+				$html .= '<p class="ctt-editor-hint">' . esc_html__( 'Termine werden im Menü „Termine“ angelegt. Hier erscheinen nur veröffentlichte Termine.', 'terminblock' ) . '</p>';
 			}
 		} else {
 			$html .= '<div class="ctt-groups' . ( $has_media ? ' ctt-groups--media' : '' ) . '">';
@@ -169,13 +169,13 @@ final class Clesk_Termine_Render {
 
 			if ( $filters || $search ) {
 				if ( $search && $filters ) {
-					$reset = __( 'Suche und Filter zurücksetzen', 'clesk-termine' );
+					$reset = __( 'Suche und Filter zurücksetzen', 'terminblock' );
 				} elseif ( $search ) {
-					$reset = __( 'Suche zurücksetzen', 'clesk-termine' );
+					$reset = __( 'Suche zurücksetzen', 'terminblock' );
 				} else {
-					$reset = __( 'Filter zurücksetzen', 'clesk-termine' );
+					$reset = __( 'Filter zurücksetzen', 'terminblock' );
 				}
-				$html .= '<div class="ctt-empty ctt-empty--filter" hidden><p>' . esc_html__( 'Keine Termine gefunden.', 'clesk-termine' ) . '</p>'
+				$html .= '<div class="ctt-empty ctt-empty--filter" hidden><p>' . esc_html__( 'Keine Termine gefunden.', 'terminblock' ) . '</p>'
 					. '<button type="button" class="ctt-reset ctt-reset--inline">' . esc_html( $reset ) . '</button></div>';
 			}
 		}
@@ -276,29 +276,29 @@ final class Clesk_Termine_Render {
 	 */
 	private static function filters_html( array $filters, $search, $uid, $editor ) {
 		$meta = array(
-			'city'  => array( __( 'Stadt', 'clesk-termine' ), __( 'Alle Städte', 'clesk-termine' ), 'pin' ),
-			'venue' => array( __( 'Location', 'clesk-termine' ), __( 'Alle Locations', 'clesk-termine' ), 'venue' ),
-			'month' => array( __( 'Monat', 'clesk-termine' ), __( 'Alle Monate', 'clesk-termine' ), 'calendar' ),
+			'city'  => array( __( 'Stadt', 'terminblock' ), __( 'Alle Städte', 'terminblock' ), 'pin' ),
+			'venue' => array( __( 'Location', 'terminblock' ), __( 'Alle Locations', 'terminblock' ), 'venue' ),
+			'month' => array( __( 'Monat', 'terminblock' ), __( 'Alle Monate', 'terminblock' ), 'calendar' ),
 		);
 
 		// Mit Suchfeld klappen die Filter in schmalen Containern hinter einen Knopf neben der Suche (nur per CSS, breit stehen sie direkt in der Leiste).
 		$toggle = $search && $filters;
 
-		$html = '<div class="ctt-filters' . ( $toggle ? ' ctt-filters--toggle' : '' ) . '" role="group" aria-label="' . esc_attr__( 'Termine filtern', 'clesk-termine' ) . '"' . ( $editor ? '' : ' hidden' ) . '>';
+		$html = '<div class="ctt-filters' . ( $toggle ? ' ctt-filters--toggle' : '' ) . '" role="group" aria-label="' . esc_attr__( 'Termine filtern', 'terminblock' ) . '"' . ( $editor ? '' : ' hidden' ) . '>';
 		if ( $search ) {
 			$id    = $uid . '-search';
 			$html .= '<div class="ctt-search">';
-			$html .= '<label class="ctt-sr" for="' . esc_attr( $id ) . '">' . esc_html__( 'Termine durchsuchen', 'clesk-termine' ) . '</label>';
+			$html .= '<label class="ctt-sr" for="' . esc_attr( $id ) . '">' . esc_html__( 'Termine durchsuchen', 'terminblock' ) . '</label>';
 			$html .= self::icon( 'search', 'ctt-search__icon' );
 			$html .= '<input type="search" id="' . esc_attr( $id ) . '" class="ctt-search__input" data-ctt-search'
-				. ' placeholder="' . esc_attr__( 'Ort, Programm, Location', 'clesk-termine' ) . '"'
+				. ' placeholder="' . esc_attr__( 'Ort, Programm, Location', 'terminblock' ) . '"'
 				. ' autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">';
 			$html .= '</div>';
 		}
 		if ( $toggle ) {
 			$panel = $uid . '-panel';
-			$html .= '<button type="button" class="ctt-filters__toggle" aria-expanded="false" aria-controls="' . esc_attr( $panel ) . '" title="' . esc_attr__( 'Filter', 'clesk-termine' ) . '">'
-				. self::icon( 'sliders' ) . '<span class="ctt-sr">' . esc_html__( 'Filter', 'clesk-termine' ) . '</span><span class="ctt-filters__badge" hidden></span></button>';
+			$html .= '<button type="button" class="ctt-filters__toggle" aria-expanded="false" aria-controls="' . esc_attr( $panel ) . '" title="' . esc_attr__( 'Filter', 'terminblock' ) . '">'
+				. self::icon( 'sliders' ) . '<span class="ctt-sr">' . esc_html__( 'Filter', 'terminblock' ) . '</span><span class="ctt-filters__badge" hidden></span></button>';
 			$html .= '<div class="ctt-filters__panel" id="' . esc_attr( $panel ) . '">';
 		}
 		foreach ( $filters as $key => $options ) {
@@ -316,7 +316,7 @@ final class Clesk_Termine_Render {
 		if ( $toggle ) {
 			$html .= '</div>';
 		}
-		$html .= '<button type="button" class="ctt-reset" hidden>' . self::icon( 'close' ) . '<span>' . esc_html__( 'Zurücksetzen', 'clesk-termine' ) . '</span></button>';
+		$html .= '<button type="button" class="ctt-reset" hidden>' . self::icon( 'close' ) . '<span>' . esc_html__( 'Zurücksetzen', 'terminblock' ) . '</span></button>';
 		$html .= '<p class="ctt-count" aria-live="polite"></p>';
 		$html .= '</div>';
 		return $html;
@@ -411,7 +411,7 @@ final class Clesk_Termine_Render {
 				$main = $weekday . ', ' . wp_date( $a['groupByMonth'] ? 'd.m.' : 'd.m.Y', $ts );
 				return '<span class="ctt-date__main">' . esc_html( $main ) . '</span>'
 					/* translators: %s: Uhrzeit. */
-					. ( '' !== $time ? '<span class="ctt-date__meta">' . esc_html( sprintf( __( '%s Uhr', 'clesk-termine' ), $time ) ) . '</span>' : '' );
+					. ( '' !== $time ? '<span class="ctt-date__meta">' . esc_html( sprintf( __( '%s Uhr', 'terminblock' ), $time ) ) . '</span>' : '' );
 
 			case 'ticket':
 				return '<span class="ctt-date__weekday">' . esc_html( $weekday ) . '</span>'
@@ -486,7 +486,7 @@ final class Clesk_Termine_Render {
 			$city = '' !== $e['city'] ? '<p class="ctt-event__city">' . esc_html( $e['city'] ) . '</p>' : '';
 			// Geschütztes Leerzeichen: „Uhr“ rutscht beim Umbrechen nie allein in die nächste Zeile.
 			/* translators: %s: Uhrzeit. */
-			$time  = '' !== $e['time'] ? str_replace( ' ', "\xC2\xA0", sprintf( __( '%s Uhr', 'clesk-termine' ), $e['time'] ) ) : '';
+			$time  = '' !== $e['time'] ? str_replace( ' ', "\xC2\xA0", sprintf( __( '%s Uhr', 'terminblock' ), $e['time'] ) ) : '';
 			$where = implode( ', ', array_filter( array( $e['venue'], $time ), 'strlen' ) );
 			$venue = '' !== $where ? '<p class="ctt-event__venue">' . esc_html( $where ) . '</p>' : '';
 			// Status und Preis stehen breit bei den Aktionen (actions_html()). Die kompakte Karte in schmalen
@@ -521,7 +521,7 @@ final class Clesk_Termine_Render {
 	 * @return string
 	 */
 	public static function badge_html( array $e ) {
-		$label = Clesk_Termine_Events::status_label( $e['status'] );
+		$label = Terminblock_Events::status_label( $e['status'] );
 		return '' !== $label ? '<span class="ctt-badge ctt-badge--' . esc_attr( $e['status'] ) . '">' . esc_html( $label ) . '</span>' : '';
 	}
 
@@ -538,9 +538,9 @@ final class Clesk_Termine_Render {
 
 		if ( $detail && '' !== $e['title'] ) {
 			// Gleiches Ziel wie der verlinkte Titel, deshalb für Tastatur und Screenreader ausgeblendet.
-			$html .= '<a class="ctt-icon ctt-icon--info" href="' . esc_url( $e['url'] ) . '" tabindex="-1" aria-hidden="true" title="' . esc_attr__( 'Details', 'clesk-termine' ) . '">' . self::icon( 'info' ) . '</a>';
+			$html .= '<a class="ctt-icon ctt-icon--info" href="' . esc_url( $e['url'] ) . '" tabindex="-1" aria-hidden="true" title="' . esc_attr__( 'Details', 'terminblock' ) . '">' . self::icon( 'info' ) . '</a>';
 		} elseif ( $detail ) {
-			$html .= '<a class="ctt-icon ctt-icon--info" href="' . esc_url( $e['url'] ) . '" aria-label="' . esc_attr__( 'Details zu diesem Termin', 'clesk-termine' ) . '" title="' . esc_attr__( 'Details', 'clesk-termine' ) . '">' . self::icon( 'info' ) . '</a>';
+			$html .= '<a class="ctt-icon ctt-icon--info" href="' . esc_url( $e['url'] ) . '" aria-label="' . esc_attr__( 'Details zu diesem Termin', 'terminblock' ) . '" title="' . esc_attr__( 'Details', 'terminblock' ) . '">' . self::icon( 'info' ) . '</a>';
 		} elseif ( '' !== $e['info_url'] ) {
 			$html .= self::info_link_html( $e, 'ctt-icon ctt-icon--info', false );
 		}
@@ -589,11 +589,11 @@ final class Clesk_Termine_Render {
 			return '';
 		}
 		if ( 0.0 === (float) $price ) {
-			return __( 'Eintritt frei', 'clesk-termine' );
+			return __( 'Eintritt frei', 'terminblock' );
 		}
 		// Geschützte Leerzeichen: „€“ rutscht nie allein in die nächste Zeile.
 		/* translators: %s: Betrag, z. B. 18 oder 18,50. */
-		return str_replace( ' ', "\xC2\xA0", sprintf( __( 'ab %s €', 'clesk-termine' ), $amount ) );
+		return str_replace( ' ', "\xC2\xA0", sprintf( __( 'ab %s €', 'terminblock' ), $amount ) );
 	}
 
 	/**
@@ -605,7 +605,7 @@ final class Clesk_Termine_Render {
 	 */
 	public static function shows_price( array $e ) {
 		return isset( $e['price'] ) && '' !== $e['price'] && ! empty( $e['has_date'] ) && ! $e['is_past']
-			&& 'free' !== $e['status'] && ! in_array( $e['status'], Clesk_Termine_Events::NO_TICKET_STATUSES, true );
+			&& 'free' !== $e['status'] && ! in_array( $e['status'], Terminblock_Events::NO_TICKET_STATUSES, true );
 	}
 
 	/**
@@ -632,10 +632,10 @@ final class Clesk_Termine_Render {
 			return '';
 		}
 		$external = self::is_external( $e['info_url'] );
-		$label    = __( 'Mehr Infos', 'clesk-termine' );
+		$label    = __( 'Mehr Infos', 'terminblock' );
 		/* translators: %s: Programm. */
-		$aria  = sprintf( __( 'Mehr Infos zu %s', 'clesk-termine' ), '' !== $e['title'] ? $e['title'] : __( 'diesem Termin', 'clesk-termine' ) );
-		$aria .= $external ? ' ' . __( '(öffnet neues Fenster)', 'clesk-termine' ) : '';
+		$aria  = sprintf( __( 'Mehr Infos zu %s', 'terminblock' ), '' !== $e['title'] ? $e['title'] : __( 'diesem Termin', 'terminblock' ) );
+		$aria .= $external ? ' ' . __( '(öffnet neues Fenster)', 'terminblock' ) : '';
 
 		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $e['info_url'] ) . '"' . ( $external ? ' target="_blank" rel="noopener"' : '' )
 			. ' aria-label="' . esc_attr( $aria ) . '"' . ( $with_label ? '' : ' title="' . esc_attr( $label ) . '"' ) . '>'
@@ -651,13 +651,13 @@ final class Clesk_Termine_Render {
 	 * @return string
 	 */
 	public static function map_link_html( array $e, $class, $with_label ) {
-		$place = Clesk_Termine_Events::place_line( $e );
+		$place = Terminblock_Events::place_line( $e );
 		if ( '' === $place ) {
 			return '';
 		}
-		$label = __( 'Karte', 'clesk-termine' );
+		$label = __( 'Karte', 'terminblock' );
 		/* translators: %s: Location und Anschrift. */
-		$aria = sprintf( __( 'Karte: %s (öffnet neues Fenster)', 'clesk-termine' ), $place );
+		$aria = sprintf( __( 'Karte: %s (öffnet neues Fenster)', 'terminblock' ), $place );
 
 		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $place ) ) . '" target="_blank" rel="noopener"'
 			. ' aria-label="' . esc_attr( $aria ) . '"' . ( $with_label ? '' : ' title="' . esc_attr( $label ) . '"' ) . '>'
@@ -678,9 +678,9 @@ final class Clesk_Termine_Render {
 			return '';
 		}
 		$share = self::share_data( $e );
-		$label = __( 'Teilen', 'clesk-termine' );
+		$label = __( 'Teilen', 'terminblock' );
 		/* translators: %s: Programm, Datum und Ort. */
-		$aria = sprintf( __( 'Teilen: %s', 'clesk-termine' ), $share['text'] );
+		$aria = sprintf( __( 'Teilen: %s', 'terminblock' ), $share['text'] );
 
 		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $href ) . '" data-ctt-share data-ctt-title="' . esc_attr( $share['title'] ) . '" data-ctt-text="' . esc_attr( $share['text'] ) . '" data-ctt-url="' . esc_url( $e['url'] ) . '"'
 			. ' aria-label="' . esc_attr( $aria ) . '"' . ( $with_label ? '' : ' title="' . esc_attr( $label ) . '"' ) . '>'
@@ -695,18 +695,18 @@ final class Clesk_Termine_Render {
 	 */
 	public static function share_data( array $e ) {
 		// Ohne HTML-Entities: Der Text landet auch in Links zu WhatsApp und E-Mail.
-		$title = '' !== $e['title'] ? self::plain( $e['title'] ) : __( 'Termin', 'clesk-termine' );
+		$title = '' !== $e['title'] ? self::plain( $e['title'] ) : __( 'Termin', 'terminblock' );
 		$when  = rtrim( wp_date( 'D', $e['timestamp'] ), '.' ) . ', ' . wp_date( 'd.m.Y', $e['timestamp'] );
 		if ( '' !== $e['time'] ) {
 			/* translators: %s: Uhrzeit. */
-			$when .= ', ' . sprintf( __( '%s Uhr', 'clesk-termine' ), $e['time'] );
+			$when .= ', ' . sprintf( __( '%s Uhr', 'terminblock' ), $e['time'] );
 		}
 		$where = implode( ', ', array_filter( array( self::plain( $e['city'] ), self::plain( $e['venue'] ) ), 'strlen' ) );
 		$text  = '' !== $where
 			/* translators: 1: Programm, 2: Datum und Uhrzeit, 3: Stadt und Location. */
-			? sprintf( __( '%1$s am %2$s in %3$s', 'clesk-termine' ), $title, $when, $where )
+			? sprintf( __( '%1$s am %2$s in %3$s', 'terminblock' ), $title, $when, $where )
 			/* translators: 1: Programm, 2: Datum und Uhrzeit. */
-			: sprintf( __( '%1$s am %2$s', 'clesk-termine' ), $title, $when );
+			: sprintf( __( '%1$s am %2$s', 'terminblock' ), $title, $when );
 
 		return array(
 			'title' => $title,
@@ -727,14 +727,14 @@ final class Clesk_Termine_Render {
 			return '';
 		}
 		$external = self::is_external( $e['ticket_url'] );
-		$what     = '' !== $e['title'] ? $e['title'] : __( 'diesen Termin', 'clesk-termine' );
+		$what     = '' !== $e['title'] ? $e['title'] : __( 'diesen Termin', 'terminblock' );
 		$when     = wp_date( 'j. F Y', $e['timestamp'] );
 		$sr       = '' !== $e['city']
 			/* translators: 1: Programm, 2: Datum, 3: Stadt. */
-			? sprintf( __( 'für %1$s am %2$s in %3$s', 'clesk-termine' ), $what, $when, $e['city'] )
+			? sprintf( __( 'für %1$s am %2$s in %3$s', 'terminblock' ), $what, $when, $e['city'] )
 			/* translators: 1: Programm, 2: Datum. */
-			: sprintf( __( 'für %1$s am %2$s', 'clesk-termine' ), $what, $when );
-		$sr .= $external ? ' ' . __( '(öffnet neues Fenster)', 'clesk-termine' ) : '';
+			: sprintf( __( 'für %1$s am %2$s', 'terminblock' ), $what, $when );
+		$sr .= $external ? ' ' . __( '(öffnet neues Fenster)', 'terminblock' ) : '';
 
 		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $e['ticket_url'] ) . '"' . ( $external ? ' target="_blank" rel="noopener"' : '' ) . '>'
 			. self::icon( 'ticket' ) . '<span>' . esc_html( $label ) . '</span><span class="ctt-sr"> ' . esc_html( $sr ) . '</span></a>';
@@ -747,7 +747,7 @@ final class Clesk_Termine_Render {
 	 * @return bool
 	 */
 	public static function has_tickets( array $e ) {
-		return '' !== $e['ticket_url'] && ! $e['is_past'] && ! in_array( $e['status'], Clesk_Termine_Events::NO_TICKET_STATUSES, true );
+		return '' !== $e['ticket_url'] && ! $e['is_past'] && ! in_array( $e['status'], Terminblock_Events::NO_TICKET_STATUSES, true );
 	}
 
 	/**
@@ -781,7 +781,7 @@ final class Clesk_Termine_Render {
 		$text = wp_date( 'l, j. F Y', $e['timestamp'] );
 		if ( '' !== $e['time'] ) {
 			/* translators: %s: Uhrzeit. */
-			$text .= ', ' . sprintf( __( '%s Uhr', 'clesk-termine' ), $e['time'] );
+			$text .= ', ' . sprintf( __( '%s Uhr', 'terminblock' ), $e['time'] );
 		}
 		return $text;
 	}
@@ -800,7 +800,7 @@ final class Clesk_Termine_Render {
 			return null;
 		}
 		if ( null === $performer ) {
-			$performer = (string) apply_filters( 'clesk_termine_performer', self::default_performer() );
+			$performer = (string) apply_filters( 'terminblock_performer', self::default_performer() );
 		}
 		$status = array(
 			'cancelled' => 'https://schema.org/EventCancelled',
@@ -852,7 +852,7 @@ final class Clesk_Termine_Render {
 			}
 		}
 		// Angebot mit Ticket-Link oder Preis. Ohne Ticket-Link verweist es auf die Terminseite (Abendkasse).
-		$ticket_url = Clesk_Termine_Events::absolute_url( $e['ticket_url'] );
+		$ticket_url = Terminblock_Events::absolute_url( $e['ticket_url'] );
 		$price      = self::schema_price( $e );
 		if ( 'cancelled' !== $e['status'] && ( '' !== $ticket_url || '' !== $price ) ) {
 			$offer = array( '@type' => 'Offer' );
